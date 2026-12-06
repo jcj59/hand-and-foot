@@ -381,7 +381,7 @@ export interface ReactionPickerProps {
 }
 
 /**
- * The button and what it opens: the eight emotes in a grid, drawn on the
+ * The button and what it opens: the twelve emotes in a grid, drawn on the
  * player's own face, the phrases beside them, and the switch to mute other
  * players'. After sending it rests for a moment.
  */

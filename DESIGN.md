@@ -351,11 +351,11 @@ seconds, a phrase for five: a big face is read at a glance and covers what is un
 The emote sounds are short recordings (Mixkit's free sound effects: a cartoon laugh, a sob, a
 growl, a pop, a gasp, a party horn, a slide whistle and a chime), cut to under two seconds and
 evened out in loudness. The four later emotes borrow the nearest of these rather than add files:
-a kiss chimes, a nose pick pops, a shrug whistles down, a yell growls. Recorded rather than synthesized like the turn's ding, because a laugh or
-a sob synthesized sounds like neither. Every reaction makes one sound, decided by one pure
-function: an emote its own (the sender hears theirs too, as the game answering the tap), another
-player's phrase the soft blip, and at most two emote sounds overlap, so a table all laughing at
-once is not a din; the face still shows.
+a kiss chimes, a nose pick pops, a shrug whistles down, a yell growls. Recorded rather than
+synthesized like the turn's ding, because a laugh or a sob synthesized sounds like neither. Every
+reaction makes one sound, decided by one pure function: an emote its own (the sender hears theirs
+too, as the game answering the tap), another player's phrase the soft blip, and at most two emote
+sounds overlap, so a table all laughing at once is not a din; the face still shows.
 
 ### Chat at the table
 
