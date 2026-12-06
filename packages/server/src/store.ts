@@ -13,7 +13,7 @@
  * the game has already moved on, and nothing on the hot path waits for one: a
  * slow or unreachable database costs recoverability, not a player's turn.
  */
-import type { Avatar, BotLevel, ChatMessage, LoggedAction, RulesConfig } from "@hf/shared";
+import type { BotLevel, StoredAvatar, ChatMessage, LoggedAction, RulesConfig } from "@hf/shared";
 import type { UserStore } from "./users";
 import type { LoginStore } from "./accounts";
 import { InMemoryMatchStore, type MatchStore } from "./matches";
@@ -30,8 +30,11 @@ export interface SeatRecord {
   readonly left: boolean;
   /** Who sat here, when their browser proved an identity. Absent from older records. */
   readonly userId?: string;
-  /** The picture they chose. Absent from older records, and for anyone who chose none. */
-  readonly avatar?: Avatar;
+  /**
+   * The picture they chose. Absent from older records, and for anyone who chose
+   * none; in the first five parts in records kept before the parts grew.
+   */
+  readonly avatar?: StoredAvatar;
   /** A computer player the host added. Absent for people, and from older records. */
   readonly bot?: true;
   /** How hard it plays. Absent from records kept before levels, which read as Hard. */

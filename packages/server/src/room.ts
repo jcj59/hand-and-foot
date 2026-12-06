@@ -6,6 +6,7 @@ import {
   SPECTATOR_SEAT,
   isBotLevel,
   normalizeName,
+  currentAvatar,
   defaultAvatar,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -457,7 +458,10 @@ export class Room {
     });
     const now = deps.clock.now();
     const paused = record.pausedSeat !== null || record.idlePaused === true;
-    for (const seat of record.players) {
+    for (const stored of record.players) {
+      // A picture kept in the first version's parts comes back in today's.
+      const { avatar, ...rest } = stored;
+      const seat = { ...rest, ...(avatar ? { avatar: currentAvatar(avatar) } : {}) };
       // A computer player is back the moment its table is: it never had a socket.
       if (seat.bot) {
         room.players.push({ ...seat, connected: true, disconnectedAt: null });

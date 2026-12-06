@@ -7,14 +7,14 @@
  * together" rather than claim more. Computers are never a person here. Pure, so
  * every number and word is pinned by a test.
  */
-import type { Avatar, MatchListing } from "@hf/shared";
+import type { MatchListing, StoredAvatar } from "@hf/shared";
 import { day, mine, points } from "./describe";
 import { people } from "./filters";
 
 export interface Together {
   readonly name: string;
   /** The picture they had at the latest game together. */
-  readonly avatar?: Avatar;
+  readonly avatar?: StoredAvatar;
   /** Games together, finished or not. */
   readonly games: number;
   /** When the latest of them ended. */

@@ -1,77 +1,98 @@
 import { describe, expect, it } from "vitest";
-import { PICKER_EMOTES, type Avatar } from "@hf/shared";
-import { EMOTES, emoteLook, isEmote } from "./emotes";
+import { PICKER_EMOTES, defaultAvatar, type Avatar } from "@hf/shared";
+import { EMOTES, emoteFace, isEmote } from "./emotes";
 
-const plain: Avatar = {
-  background: "teal",
-  skin: "peach",
-  eyes: "dots",
-  mouth: "smile",
-  top: "short",
-};
+const plain: Avatar = { ...defaultAvatar("Ana"), glasses: "none" };
 
 describe("the emotes", () => {
-  it("are the picker's eight, each with the expression the user described", () => {
-    expect(Object.keys(EMOTES).sort()).toEqual([...PICKER_EMOTES].sort());
-    // Pinned whole: each line is the user's own description of that emote.
+  it("are the picker's twelve, each as the approved avatar sheet has it", () => {
+    expect(Object.keys(EMOTES)).toEqual([...PICKER_EMOTES]);
+    // Pinned whole: each line is the sheet's own entry for that emote.
     expect(EMOTES).toEqual({
-      laugh: { eyes: "squeezed", mouth: "laugh", extras: ["joy-tears"], motion: "shake" },
-      cry: { eyes: "sobbing", mouth: "wail", extras: ["tear-streams"], motion: "sob" },
-      angry: { eyes: "glare", mouth: "snarl", extras: ["flush", "steam"], motion: "rage" },
+      laugh: { eyes: "squeezed", mouth: "laugh", extras: ["joy-tears"], motion: "chuckle" },
+      cry: {
+        eyes: "sobbing",
+        mouth: "wail",
+        extras: ["tear-streams"],
+        motion: "sob",
+        browRot: -14,
+        browLift: -2.5,
+      },
+      angry: {
+        eyes: "glare",
+        mouth: "snarl",
+        extras: ["flush", "steam"],
+        motion: "rage",
+        browRot: 16,
+        browShape: "straight",
+        browLift: 1.2,
+      },
       "thumbs-up": { eyes: "happy", mouth: "grin", extras: ["thumb"], motion: "nod" },
-      wow: { eyes: "wide", mouth: "gape", extras: [], motion: "jolt" },
+      wow: { eyes: "wide", mouth: "gape", extras: [], motion: "jolt", browLift: -4.5 },
       party: {
         eyes: "happy",
-        mouth: "cheer",
-        extras: ["arms-up", "confetti"],
+        mouth: "pucker",
+        extras: ["party-hat", "horn", "confetti"],
         motion: "bounce",
       },
-      grimace: { eyes: "wince", mouth: "grimace", extras: ["sweat"], motion: "cringe" },
+      grimace: {
+        eyes: "wide",
+        mouth: "chatter",
+        extras: ["sweat"],
+        motion: "shiver",
+        browRot: -12,
+        browLift: -3,
+      },
       cool: { eyes: "own", mouth: "smirk", extras: ["sunglasses"], motion: "tilt" },
+      kiss: { eyes: "wink", mouth: "pucker", extras: ["kiss-heart", "blush"], motion: "lean" },
+      pick: {
+        eyes: "bored",
+        mouth: "bored",
+        extras: ["pick"],
+        motion: "none",
+        browLift: 0.9,
+        noNose: true,
+      },
+      shrug: {
+        eyes: "rollside",
+        mouth: "uhh",
+        extras: ["shrug"],
+        motion: "none",
+        bust: "shrug",
+        browLift: -4.6,
+        browRot: -9,
+      },
+      yell: {
+        eyes: "fury",
+        mouth: "rage",
+        extras: ["yell-hands"],
+        motion: "yell",
+        jaw: 7,
+        browRot: 21,
+        browLift: 2.6,
+        browShape: "straight",
+      },
     });
   });
 
   it("are told from phrases, old emoji and ids this page does not know", () => {
     for (const id of PICKER_EMOTES) expect(isEmote(id)).toBe(true);
-    for (const id of ["nice", "oops", "fire", "pray", "wow-phrase", "brand-new", ""]) {
+    for (const id of ["nice", "oops", "fire", "pray", "wow-phrase", "yell2", "brand-new", ""]) {
       expect(isEmote(id)).toBe(false);
     }
   });
 });
 
-describe("an emote on a player's face", () => {
-  it("draws the emote's eyes, mouth, extras and motion on a plain face", () => {
-    expect(emoteLook(plain, "laugh", false)).toEqual({
-      eyes: "squeezed",
-      shades: false,
-      glasses: false,
-      mouth: "laugh",
-      facialHair: null,
-      extras: ["joy-tears"],
-      motion: "shake",
-    });
+describe("the face an emote is drawn on", () => {
+  it("is the player's own, glasses and all", () => {
+    const glasses = { ...plain, glasses: "round" } as const;
+    for (const id of PICKER_EMOTES.filter((e) => e !== "cool")) {
+      expect(emoteFace(glasses, id)).toEqual(glasses);
+    }
   });
 
-  it("holds still when asked: reduced motion, and the picker's pictures", () => {
-    expect(emoteLook(plain, "party", true).motion).toBeNull();
-    expect(emoteLook(plain, "party", true).extras).toEqual(["arms-up", "confetti"]);
-  });
-
-  it("keeps the player's own shades and glasses on, unless the emote brings sunglasses", () => {
-    const shades = { ...plain, eyes: "shades" } as const;
-    const glasses = { ...plain, eyes: "glasses" } as const;
-    expect(emoteLook(shades, "cry", false)).toMatchObject({ shades: true, glasses: false });
-    expect(emoteLook(glasses, "cry", false)).toMatchObject({ shades: false, glasses: true });
-    expect(emoteLook(shades, "cool", false)).toMatchObject({ shades: false, glasses: false });
-    expect(emoteLook(glasses, "cool", false)).toMatchObject({ shades: false, glasses: false });
-    expect(emoteLook(plain, "cry", false)).toMatchObject({ shades: false, glasses: false });
-  });
-
-  it("keeps a moustache or a beard under the emote's mouth", () => {
-    expect(emoteLook({ ...plain, mouth: "beard" }, "wow", false).facialHair).toBe("beard");
-    expect(emoteLook({ ...plain, mouth: "moustache" }, "wow", false).facialHair).toBe("moustache");
-    expect(emoteLook({ ...plain, mouth: "grin" }, "wow", false).facialHair).toBeNull();
-    // Whatever the face's mouth, the emote's is drawn.
-    expect(emoteLook({ ...plain, mouth: "beard" }, "wow", false).mouth).toBe("gape");
+  it("takes their glasses off for the emote that brings sunglasses", () => {
+    expect(emoteFace({ ...plain, glasses: "shades" }, "cool")).toEqual(plain);
+    expect(emoteFace({ ...plain, glasses: "round" }, "cool")).toEqual(plain);
   });
 });

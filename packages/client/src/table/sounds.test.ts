@@ -1,7 +1,9 @@
+import { existsSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import type { RoundEnded } from "@hf/shared";
+import { PICKER_EMOTES, type RoundEnded } from "@hf/shared";
 import {
   DING_PARTIALS,
+  EMOTE_RECORDING,
   EMOTE_SOUNDS_AT_ONCE,
   EMOTE_SOUND_MS,
   reactionSound,
@@ -205,6 +207,29 @@ describe("the sound a reaction makes", () => {
     expect(reactionSound("cool", true, 100, []).sound).toBe("emote-cool");
     // Each recording is cut to this; pinned, since the files were cut by hand.
     expect(EMOTE_SOUND_MS).toBe(1_800);
+  });
+
+  it("is a recording on hand for every emote, the later ones borrowing the nearest", () => {
+    // Pinned whole: which recording a new emote borrows was chosen by ear.
+    expect(EMOTE_RECORDING).toEqual({
+      laugh: "emote-laugh",
+      cry: "emote-cry",
+      angry: "emote-angry",
+      "thumbs-up": "emote-thumbs-up",
+      wow: "emote-wow",
+      party: "emote-party",
+      grimace: "emote-grimace",
+      cool: "emote-cool",
+      kiss: "emote-cool",
+      pick: "emote-thumbs-up",
+      shrug: "emote-grimace",
+      yell: "emote-angry",
+    });
+    for (const id of PICKER_EMOTES) {
+      expect(reactionSound(id, false, 0, []).sound).toBe(EMOTE_RECORDING[id]);
+      // Served beside the page; vitest runs from the package's own folder.
+      expect(existsSync(`public/sounds/${EMOTE_RECORDING[id]}.mp3`)).toBe(true);
+    }
   });
 
   it("is the soft blip for another player's phrase, or an old page's emoji, never my own", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Avatar, MatchListing } from "@hf/shared";
+import type { LegacyAvatar, MatchListing } from "@hf/shared";
 import { firstName, gamesCount, stat, together, lastPlayedLine } from "./together";
 
 function listing(over: Partial<MatchListing>): MatchListing {
@@ -21,7 +21,8 @@ function listing(over: Partial<MatchListing>): MatchListing {
 }
 
 const at = (y: number, m: number, d: number): number => new Date(y, m, d, 12).getTime();
-const face = (background: Avatar["background"]): Avatar => ({
+// Kept by records from before the fifteen parts, as older games are.
+const face = (background: LegacyAvatar["background"]): LegacyAvatar => ({
   background,
   skin: "peach",
   eyes: "dots",

@@ -1323,9 +1323,25 @@ describe("pictures over the wire", () => {
   it("shows a chosen picture to the table, and seats a forged one without it", async () => {
     const { port } = await boot();
     const host = await connect(port);
-    const ana = { background: "rose", skin: "sand", eyes: "wink", mouth: "grin", top: "crown" };
+    const ana: Avatar = {
+      faceShape: "heart",
+      skin: "sand",
+      nose: "line",
+      eyes: "wink",
+      eyeColor: "green",
+      brows: "arched",
+      glasses: "none",
+      mouth: "grin",
+      hair: "long",
+      hairColor: "auburn",
+      facialHair: "none",
+      headwear: "crown",
+      outfit: "sweater",
+      outfitColor: "wine",
+      background: "rose",
+    };
     const created = await new Promise<Ack<SeatCredentials>>((resolve) =>
-      host.emit("createRoom", { name: "ana", avatar: ana as Avatar }, resolve),
+      host.emit("createRoom", { name: "ana", avatar: ana }, resolve),
     );
     if (!created.ok) throw new Error(created.error);
     const guest = await connect(port);

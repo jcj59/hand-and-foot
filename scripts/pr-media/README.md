@@ -70,7 +70,8 @@ an animation) in its description, under `## Screenshots`.
    Action `report` opens the table menu's Report a bug sheet with a few
    words written, and `profile-report` the same sheet from Profile (signed in as "jack");
    `REPORT_SEND=1` sends it to a mock for the thanks, and `REPORT_SCROLL=1` scrolls the sheet
-   to its foot. Action `profile` is Profile alone, signed in. `FULL_PAGE=1` shoots the whole page rather than the window, and
+   to its foot. Action `profile` is Profile alone, signed in (`EDITOR=<tab>` opens "Choose each part" at that
+   tab: Face, Eyes, Hair or Style). `FULL_PAGE=1` shoots the whole page rather than the window, and
    `REDUCED_MOTION=1` renders as a player who asked for reduced motion.
    On this machine Chromium needs nss/nspr/alsa from the `pwlibs` conda env. Emoji (the quick
    reactions) draw as boxes without a colour emoji font: set `EMOJI_FONT=<path to

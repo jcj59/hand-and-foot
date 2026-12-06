@@ -620,7 +620,7 @@ export function BotFace({
   const ink = "#0B2340";
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 20 20" className="shrink-0">
-      <rect width="20" height="20" rx="5.5" fill={LEVEL_COLOR[level]} />
+      <rect width="20" height="20" rx="5.2" fill={LEVEL_COLOR[level]} />
       <circle cx="7" cy="9" r="1.6" fill={ink} />
       <circle cx="13" cy="9" r="1.6" fill={ink} />
     </svg>
