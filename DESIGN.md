@@ -348,14 +348,13 @@ emoji for the same feeling. A face is too big for a phone's chip and the seat li
 emote is drawn in a layer over the page, following a marker in the seat. It is up for three
 seconds, a phrase for five: a big face is read at a glance and covers what is under it.
 
-The emote sounds are short recordings (Mixkit's free sound effects: a cartoon laugh, a sob, a
-growl, a pop, a gasp, a party horn, a slide whistle and a chime), cut to under two seconds and
-evened out in loudness. The four later emotes borrow the nearest of these rather than add files:
-a kiss chimes, a nose pick pops, a shrug whistles down, a yell growls. Recorded rather than
-synthesized like the turn's ding, because a laugh or a sob synthesized sounds like neither. Every
-reaction makes one sound, decided by one pure function: an emote its own (the sender hears theirs
-too, as the game answering the tap), another player's phrase the soft blip, and at most two emote
-sounds overlap, so a table all laughing at once is not a din; the face still shows.
+The emote sounds are short recordings, one for each emote, mostly Clash Royale's own emote
+sounds (a laugh, a sob, a growl, a kiss, a scream; `LICENSE.txt` beside them names each source),
+cut to under two seconds and evened out in loudness. Recorded rather than synthesized like the
+turn's ding, because a laugh or a sob synthesized sounds like neither. Every reaction makes one
+sound, decided by one pure function: an emote its own (the sender hears theirs too, as the game
+answering the tap), another player's phrase the soft blip, and at most two emote sounds overlap,
+so a table all laughing at once is not a din; the face still shows.
 
 ### Chat at the table
 

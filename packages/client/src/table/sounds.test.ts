@@ -209,8 +209,8 @@ describe("the sound a reaction makes", () => {
     expect(EMOTE_SOUND_MS).toBe(1_800);
   });
 
-  it("is a recording on hand for every emote, the later ones borrowing the nearest", () => {
-    // Pinned whole: which recording a new emote borrows was chosen by ear.
+  it("is a recording of its own on hand for every emote", () => {
+    // Pinned whole: which recording each emote plays was chosen by ear.
     expect(EMOTE_RECORDING).toEqual({
       laugh: "emote-laugh",
       cry: "emote-cry",
@@ -220,10 +220,10 @@ describe("the sound a reaction makes", () => {
       party: "emote-party",
       grimace: "emote-grimace",
       cool: "emote-cool",
-      kiss: "emote-cool",
-      pick: "emote-thumbs-up",
-      shrug: "emote-grimace",
-      yell: "emote-angry",
+      kiss: "emote-kiss",
+      pick: "emote-pick",
+      shrug: "emote-shrug",
+      yell: "emote-yell",
     });
     for (const id of PICKER_EMOTES) {
       expect(reactionSound(id, false, 0, []).sound).toBe(EMOTE_RECORDING[id]);

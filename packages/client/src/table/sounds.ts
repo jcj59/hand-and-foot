@@ -23,7 +23,7 @@ import { isEmote, type EmoteId } from "./emotes";
 
 /** A recorded card sound, one per kind of move; see `public/sounds`. */
 export type CardSound = "draw" | "discard" | "meld" | "take-back";
-/** The emotes with a recording of their own (a laugh, a sob, a party horn); see `public/sounds`. */
+/** The emotes, each with a recording of its own (see `public/sounds`, and `LICENSE.txt` for where each came from). */
 const RECORDED_EMOTES = [
   "laugh",
   "cry",
@@ -33,15 +33,15 @@ const RECORDED_EMOTES = [
   "party",
   "grimace",
   "cool",
+  "kiss",
+  "pick",
+  "shrug",
+  "yell",
 ] as const satisfies readonly EmoteId[];
 /** An emote recording, by the emote it was made for. */
 export type EmoteSound = `emote-${(typeof RECORDED_EMOTES)[number]}`;
 
-/**
- * The recording each emote plays: its own, or, for the emotes added with the
- * avatar sheet, the nearest of the others in spirit (a kiss chimes, a nose pick
- * pops, a shrug whistles down, a yell growls).
- */
+/** The recording each emote plays: one of its own, chosen by ear, for every emote. */
 export const EMOTE_RECORDING: Readonly<Record<EmoteId, EmoteSound>> = {
   laugh: "emote-laugh",
   cry: "emote-cry",
@@ -51,10 +51,10 @@ export const EMOTE_RECORDING: Readonly<Record<EmoteId, EmoteSound>> = {
   party: "emote-party",
   grimace: "emote-grimace",
   cool: "emote-cool",
-  kiss: "emote-cool",
-  pick: "emote-thumbs-up",
-  shrug: "emote-grimace",
-  yell: "emote-angry",
+  kiss: "emote-kiss",
+  pick: "emote-pick",
+  shrug: "emote-shrug",
+  yell: "emote-yell",
 };
 /** Anything played from a recording rather than synthesized. */
 export type Recorded = CardSound | EmoteSound;
