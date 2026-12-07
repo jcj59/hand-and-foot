@@ -1,8 +1,8 @@
 # Hand and Foot — agent working notes
 
-Online real-time multiplayer Hand and Foot (family card game). The platform is a means to an end:
-the project's primary technical objective is a **self-play reinforcement-learning agent** that beats
-human opponents. Read `DESIGN.md` for the full design rationale — it is the source of truth for
+Online real-time multiplayer Hand and Foot (family card game). The platform is a finished family
+game; a **self-play reinforcement-learning agent** that beats human opponents is a stretch goal
+built on it. Read `DESIGN.md` for the full design rationale — it is the source of truth for
 architecture decisions and trade-offs, and it is written as a portfolio document (careful prose, no
 hype). Keep it that way when you edit it.
 
@@ -969,12 +969,13 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
     claims (it is easy to write a script that is legal but demonstrates nothing).
   - Mutation-tested: all new engine guards killed but one equivalent — the checkpoint cache's
     `cached.step >= base` bound, which only chooses the shorter of two replays to the same state.
-- **Bot milestone — the RL agent.** The point of the whole project. Design not yet written; the
-  section in `DESIGN.md` is a placeholder. Observation = `PlayerView` (by construction the agent
-  cannot see more than a human), reward is end-of-round. The evaluation baseline is **not**
-  `defaultAction`: that is a safe timeout default that never melds, so it never scores and never ends
-  a round. The baseline is `heuristicAction` (roadmap item 7a, below). `LoggedAction.source` marks
-  which moves were forced, so timeouts can be filtered out of any imitation-learning corpus.
+- **Bot milestone — the RL agent.** A stretch goal, built on the finished game. Design not yet
+  written; the section in `DESIGN.md` is a placeholder. Observation = `PlayerView` (by construction
+  the agent cannot see more than a human), reward is end-of-round. The evaluation baseline is
+  **not** `defaultAction`: that is a safe timeout default that never melds, so it never scores and
+  never ends a round. The baseline is `heuristicAction` (roadmap item 7a, below).
+  `LoggedAction.source` marks which moves were forced, so timeouts can be filtered out of any
+  imitation-learning corpus.
 - **Heuristic bot policy (roadmap item 7a).** `heuristicAction(view, config)` in `policy.ts`, beside
   `defaultAction`, plays to win: take the pile when `greedyLayDown` says the reducer would allow it
   and it holds at most `MAX_PILE_RED_THREES` (2, pinned) red threes; get down as soon as the

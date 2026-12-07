@@ -5,9 +5,9 @@ An online, real-time, multiplayer implementation of Hand and Foot, a family card
 ## Overview
 
 I designed and implemented this project end to end: a custom rules engine, an authoritative
-real-time server, a web client, and a deployment pipeline. The game platform is the foundation for
-the project's primary technical objective, which is a reinforcement-learning agent, trained by
-self-play, that plays the game more effectively than human opponents.
+real-time server, a web client, and a deployment pipeline. The game platform is a finished family
+game, and the foundation for a stretch goal: a reinforcement-learning agent, trained by self-play,
+that plays the game more effectively than human opponents.
 
 This document records the architecture, the design decisions and their trade-offs, the testing and
 deployment approach, and the direction for the agent.
@@ -417,10 +417,12 @@ took the seat answers; the history replaces what was held instead, and leaving t
 
 A table's rules are settled before anyone sits down, so the creator picks them at room creation and
 they do not change mid-game. The engine was config-driven from the start; what the creator could
-reach of it began as a small set of named options — which preset, and family versus competitive (the competitive mode was dropped in December 2026: this is a family game, and a family table can turn pausing off if it wants a strict clock).
-Every option was a union, so anything that arrived over the wire could be coerced to a known value
-with no validator to get wrong. That was the right trade while the options were two switches, and
-the wrong one once a family wanted shorter turns or a smaller foot.
+reach of it began as a small set of named options — which preset, and family versus competitive (the
+competitive mode was dropped in December 2026: this is a family game, and a family table can turn
+pausing off if it wants a strict clock). Every option was a union, so anything that arrived over the
+wire could be coerced to a known value with no validator to get wrong. That was the right trade
+while the options were two switches, and the wrong one once a family wanted shorter turns or a
+smaller foot.
 
 The creator now starts from a preset and may change any rule the engine reads: the turn
 clock, the minimum for each round and the number of rounds, the wild ratio, the Marva rule, the
@@ -446,13 +448,13 @@ itself. The server's answer is still the only one that counts, since a form is a
 the endpoint takes whatever is posted to it.
 
 Pausing is on by default and a table may turn it off. A request that still carries a `mode`, from a
-page opened before the competitive mode was dropped, is read and ignored. The resolved config records which preset it started from, so every player in
-the lobby sees the table's rules with whatever was changed marked against the preset's own value;
-a table stored before that was recorded is read by its wild ratio, which was all that ever told the
-presets apart. The full config was already stored with each room, so a restored table replays
-under exactly the rules it was opened with, and nothing about storage changed. The creator's last
-choice is remembered on the device for now; it belongs with the player's identity and moves there
-once identities carry settings.
+page opened before the competitive mode was dropped, is read and ignored. The resolved config
+records which preset it started from, so every player in the lobby sees the table's rules with
+whatever was changed marked against the preset's own value; a table stored before that was recorded
+is read by its wild ratio, which was all that ever told the presets apart. The full config was
+already stored with each room, so a restored table replays under exactly the rules it was opened
+with, and nothing about storage changed. The creator's last choice is remembered on the device for
+now; it belongs with the player's identity and moves there once identities carry settings.
 
 ### Transport
 
@@ -694,9 +696,9 @@ table, a player can leave between rounds and the rest carry on as a smaller tabl
 
 It has to be an engine concern rather than a flag on the seat, because the table's size is part of
 the deal: the shoe is built from one deck per player, and the first turn rotates by seat. So leaving
-is an action, `removePlayer`, accepted only between rounds and never below two players, and logged by the
-server like `nextRound`; the next deal is for the players still in the match, from a shoe that
-size, and a restart replays the smaller table from the log.
+is an action, `removePlayer`, accepted only between rounds and never below two players, and logged
+by the server like `nextRound`; the next deal is for the players still in the match, from a shoe
+that size, and a restart replays the smaller table from the log.
 
 The main decision was what happens to the departed player's seat number. Renumbering the seats so
 they stay `0..n-1` would make the next round look exactly like a fresh table of that size, which is
@@ -1371,13 +1373,13 @@ the test effort.
 
 ## Reinforcement-learning agent (design in progress)
 
-The project's primary technical objective is a reinforcement-learning agent that learns, through
-self-play, to play Hand and Foot more effectively than human opponents. The setting is deliberately
-difficult: imperfect information, a multiplayer and non-zero-sum structure with a variable number of
-opponents, a large and partly compound action space, and sparse rewards that arrive only at the end
-of a round. The platform described above was built to support this work. The engine simulates games
-deterministically and headlessly, the per-player view defines the agent's observation (its
-information set), and the action log provides a corpus of recorded games.
+The project's stretch goal, built on the finished family game, is a reinforcement-learning agent
+that learns, through self-play, to play Hand and Foot more effectively than human opponents. The
+setting is deliberately difficult: imperfect information, a multiplayer and non-zero-sum structure
+with a variable number of opponents, a large and partly compound action space, and sparse rewards
+that arrive only at the end of a round. The platform described above was built to support this work.
+The engine simulates games deterministically and headlessly, the per-player view defines the agent's
+observation (its information set), and the action log provides a corpus of recorded games.
 
 A full design of the agent will be documented here, covering the state and action representation,
 the treatment of imperfect information, the self-play training regime, reward design, and the
@@ -1385,9 +1387,8 @@ evaluation methodology against random, heuristic, and human baselines.
 
 ## Roadmap
 
-The reinforcement-learning agent is the primary planned work and is described above. The first
-release of the platform is a single round played over a shareable room link. Additional platform
-work, in order:
+The reinforcement-learning agent is a stretch goal, described above. The first release of the
+platform is a single round played over a shareable room link. Additional platform work, in order:
 
 1. ~~Multi-round matches with escalating minimums and cumulative scoring.~~ Done: four rounds at
    60, 90, 120 and 150, the first turn rotating each round, and the next round dealt once every
@@ -1406,4 +1407,4 @@ work, in order:
 6. ~~A competitive layer with accounts, matchmaking, and ranked play.~~ Dropped (December 2026):
    this stays a family game with the family's own rules. Accounts exist (see "Signing in"), and
    the Competitive table mode was removed; matchmaking and ranked play are not planned.
-7. The reinforcement-learning agent, a stretch goal described above.
+7. The reinforcement-learning agent, a stretch goal (see "Reinforcement-learning agent").
