@@ -3,7 +3,7 @@
  * the table, one who walked away mid-round, and one the host lets go.
  */
 import { describe, it, expect } from "vitest";
-import { baseRules, EAST_COAST, type RulesConfig } from "@hf/shared";
+import { EAST_COAST, type RulesConfig } from "@hf/shared";
 import { buildShoe, defaultAction, scoreRound } from "@hf/engine";
 import { FakeClock } from "./clock";
 import { Room } from "./room";
@@ -11,11 +11,6 @@ import { InMemoryRoomStore } from "./store";
 
 /** Short rounds: no extra decks, and a round ends when the stock does. */
 const SHORT: RulesConfig = { ...EAST_COAST, extraDecks: 0, stockExhaustion: "end" };
-const COMPETITIVE: RulesConfig = {
-  ...baseRules("east-coast", "competitive"),
-  extraDecks: 0,
-  stockExhaustion: "end",
-};
 
 const T0 = 1_700_000_000_000;
 
@@ -145,17 +140,6 @@ describe("leaving a family game between rounds", () => {
     expect(room.paused).toBe(false);
   });
 
-  it("is a plain leave at a competitive table: the seat stays and is played for", () => {
-    const { room } = table(["ana", "ben", "cy"], { config: COMPETITIVE });
-    finishRound(room);
-    room.leave("t1");
-    expect(room.gameState!.departed).toBeUndefined();
-    expect(room.seatOf("t1")!.left).toBe(true);
-    room.readyForNextRound(0);
-    expect(room.readyForNextRound(2)).toEqual({ ok: true, value: true });
-    expect(dealtTo(room)).toEqual([0, 1, 2]);
-  });
-
   it("is a plain leave when it would leave one player", () => {
     const { room } = table(["ana", "ben"]);
     finishRound(room);
@@ -202,13 +186,6 @@ describe("walking away from a family game mid-round", () => {
     // Only one of them can go: two players are the fewest a game is dealt to.
     expect(room.gameState!.departed).toEqual([{ seat: 1, afterRound: 1 }]);
     expect(room.seatOf("t2")!.left).toBe(true);
-  });
-
-  it("keeps a competitive leaver in the match, played for", () => {
-    const { room } = table(["ana", "ben", "cy"], { config: COMPETITIVE });
-    room.leave("t1");
-    finishRound(room);
-    expect(room.gameState!.departed).toBeUndefined();
   });
 
   it("is forgiven if they come back before the round is over", () => {
@@ -282,19 +259,12 @@ describe("the host carrying on without a player", () => {
     expect(room.removePlayer(0, 2)).toEqual({ ok: false, error: "there is no such player" });
   });
 
-  it("is refused mid-round, at a competitive table, and before the deal", () => {
+  it("is refused mid-round and before the deal", () => {
     const { room } = table(["ana", "ben", "cy"]);
     room.setConnected(2, false);
     expect(room.removePlayer(0, 2)).toEqual({
       ok: false,
       error: "a player can only leave between rounds",
-    });
-    const competitive = table(["ana", "ben", "cy"], { config: COMPETITIVE }).room;
-    finishRound(competitive);
-    competitive.setConnected(2, false);
-    expect(competitive.removePlayer(0, 2)).toEqual({
-      ok: false,
-      error: "only a family game can carry on without a player",
     });
     const lobby = new Room("LOBBY2", SHORT, {
       clock: new FakeClock(),

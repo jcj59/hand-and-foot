@@ -95,11 +95,6 @@ describe("rules that do not check out, posted straight to the server", () => {
       "a red three's value must be between -1000 and 0",
     ],
     [
-      "a competitive table that can be paused",
-      { mode: "competitive", rules: { pauseEnabled: true } },
-      "a competitive table cannot be paused; choose the family mode to allow pausing",
-    ],
-    [
       "going out with no books",
       { rules: { goOutCleanBooks: 0, goOutDirtyBooks: 0 } },
       "going out must need at least one book",
@@ -114,7 +109,6 @@ describe("rules that do not check out, posted straight to the server", () => {
       { preset: "south-coast" },
       "the variant must be East Coast or West Coast",
     ],
-    ["a mode that does not exist", { mode: "speed" }, "the mode must be family or competitive"],
     ["options that are not an object", "fast", "the table's rules were not understood"],
   ];
 
@@ -151,7 +145,6 @@ describe("rules that do not check out, posted straight to the server", () => {
 describe("a table opened with rules of its own, over the client transport", () => {
   const options: RoomOptions = {
     preset: "west-coast",
-    mode: "family",
     rules: {
       handSize: 9,
       footSize: 7,

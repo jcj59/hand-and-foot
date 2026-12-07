@@ -128,7 +128,7 @@ async function until(check: () => boolean | Promise<boolean>): Promise<void> {
 }
 
 /** Two players at a dealt table, each holding their own socket. */
-async function dealtTable(options: RoomOptions = { mode: "family" }): Promise<{
+async function dealtTable(options: RoomOptions = {}): Promise<{
   ana: TableSocket;
   ben: TableSocket;
   anaSeat: SeatCredentials;
@@ -763,10 +763,6 @@ describe("a table's rules", () => {
     expect(await post({ rules: { handSize: 99 } })).toEqual({
       ok: false,
       error: "the hand size must be between 5 and 20",
-    });
-    expect(await post({ mode: "competitive", rules: { pauseEnabled: true } })).toEqual({
-      ok: false,
-      error: "a competitive table cannot be paused; choose the family mode to allow pausing",
     });
     expect(await post({ rules: { wilds: 4 } })).toEqual({
       ok: false,

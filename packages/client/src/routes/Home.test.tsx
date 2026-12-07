@@ -191,7 +191,6 @@ describe("opening a table", () => {
     mount(socket);
     fireEvent.change(nameBox(), { target: { value: "ana" } });
     pick(/West Coast/);
-    pick(/Competitive/);
     fireEvent.click(createButton());
 
     await waitFor(() => expect(sent).toHaveLength(1));
@@ -200,7 +199,7 @@ describe("opening a table", () => {
       args: [
         {
           name: "ana",
-          options: { preset: "west-coast", mode: "competitive", rules: {} },
+          options: { preset: "west-coast", rules: {} },
           user: JSON.parse(window.localStorage.getItem(IDENTITY_KEY)!),
         },
       ],
@@ -235,7 +234,7 @@ describe("opening a table", () => {
     fireEvent.click(createButton());
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0].args[0]).toMatchObject({
-      options: { preset: "east-coast", mode: "family" },
+      options: { preset: "east-coast" },
     });
   });
 
@@ -467,7 +466,7 @@ describe("changing the rules", () => {
   const sentOptions = (sent: { args: unknown[] }[]): unknown =>
     (sent[0]!.args[0] as { options: unknown }).options;
 
-  it("sends only what was changed, on top of the preset and mode", async () => {
+  it("sends only what was changed, on top of the preset", async () => {
     const { socket, sent } = fakeSocket();
     mount(socket);
     fireEvent.change(nameBox(), { target: { value: "ana" } });
@@ -480,7 +479,6 @@ describe("changing the rules", () => {
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sentOptions(sent)).toEqual({
       preset: "east-coast",
-      mode: "family",
       rules: {
         handSize: 11,
         marvaRule: false,
@@ -532,7 +530,6 @@ describe("changing the rules", () => {
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sentOptions(sent)).toEqual({
       preset: "east-coast",
-      mode: "family",
       rules: {
         rounds: 3,
         layDownMinimums: [60, 90, 125],
@@ -601,15 +598,6 @@ describe("changing the rules", () => {
       ),
     ).toEqual(["60", "100", "120", "150", "180", "210"]);
     expect(screen.queryByRole("alert")).toBeNull();
-  });
-
-  it("will not allow pausing a competitive table", () => {
-    mount(fakeSocket().socket);
-    pick(/Competitive/);
-    expect(field("Pausing allowed").checked).toBe(false);
-    fireEvent.click(field("Pausing allowed"));
-    expect(screen.getByRole("alert")).toHaveTextContent(/competitive table cannot be paused/);
-    expect(createButton()).toBeDisabled();
   });
 
   it("keeps the changes when the variant changes, and can go back to the preset", () => {
@@ -778,13 +766,11 @@ describe("practice", () => {
     return screen.getByRole("dialog", { name: "Practice" });
   };
 
-  it("opens a family table, seats three Standard computers and deals, in one go", async () => {
+  it("opens a table, seats three Standard computers and deals, in one go", async () => {
     window.localStorage.setItem(NAME_KEY, "ana");
     const { socket, sent } = fakeSocket();
     const { landed } = mount(socket);
     const sheet = openPractice();
-    // No mode to choose: practice is always the family game.
-    expect(within(sheet).queryByRole("radio", { name: /competitive/i })).toBeNull();
     expect(within(sheet).getByRole("group", { name: "Computer players" })).toHaveTextContent("3");
     fireEvent.click(within(sheet).getByRole("button", { name: "Deal me in" }));
     await waitFor(() => expect(sent).toHaveLength(5));
@@ -797,7 +783,7 @@ describe("practice", () => {
     ]);
     expect(sent[0]!.args[0]).toMatchObject({
       name: "ana",
-      options: { preset: "east-coast", mode: "family", rules: {} },
+      options: { preset: "east-coast", rules: {} },
     });
     expect(sent[1]!.args[0]).toEqual({ level: "standard" });
     await waitFor(() => expect(landed()).toBe("/room/ABC234"));
@@ -823,7 +809,7 @@ describe("practice", () => {
     pickIn(sheet, /West Coast/);
     fireEvent.click(within(sheet).getByRole("button", { name: "Deal me in" }));
     await waitFor(() => expect(sent).toHaveLength(4));
-    expect(sent[0]!.args[0]).toMatchObject({ options: { preset: "west-coast", mode: "family" } });
+    expect(sent[0]!.args[0]).toMatchObject({ options: { preset: "west-coast" } });
     expect(sent.slice(1, 3).map((s) => s.args[0])).toEqual([
       { level: "standard" },
       { level: "hard", name: "Card Shark" },
@@ -870,12 +856,9 @@ describe("practice", () => {
     expect(within(sheet).getByRole("group", { name: "Computer players" })).toHaveTextContent("2");
   });
 
-  it("starts from New table's rules as the family game, until it has its own", async () => {
+  it("starts from New table's rules, until it has its own", async () => {
     window.localStorage.setItem(NAME_KEY, "ana");
-    window.localStorage.setItem(
-      RULES_KEY,
-      JSON.stringify({ preset: "west-coast", mode: "competitive", rules: {} }),
-    );
+    window.localStorage.setItem(RULES_KEY, JSON.stringify({ preset: "west-coast", rules: {} }));
     const { socket, sent } = fakeSocket();
     mount(socket);
     const sheet = openPractice();
@@ -884,7 +867,7 @@ describe("practice", () => {
     ).toBe(true);
     fireEvent.click(within(sheet).getByRole("button", { name: "Deal me in" }));
     await waitFor(() => expect(sent.length).toBeGreaterThan(0));
-    expect(sent[0]!.args[0]).toMatchObject({ options: { preset: "west-coast", mode: "family" } });
+    expect(sent[0]!.args[0]).toMatchObject({ options: { preset: "west-coast" } });
   });
 
   it("deals at once but stays in the waiting room when the deal is refused", async () => {

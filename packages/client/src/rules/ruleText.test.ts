@@ -47,7 +47,6 @@ describe("ruleLines", () => {
     // Every rule changed at once, so no rule `changedRules` can name is left unsaid.
     const everything = custom({
       preset: "west-coast",
-      mode: "family",
       rules: {
         rounds: 1,
         layDownMinimums: [0],
@@ -94,19 +93,16 @@ describe("ruleLines", () => {
     expect(byLabel["Foot"]).toEqual(["5 cards", "14 cards"]);
   });
 
-  it("compare a competitive table with the competitive preset, not the family one", () => {
-    const config = custom({ mode: "competitive" });
-    expect(ruleLines(config).filter((l) => l.was !== null)).toEqual([]);
+  it("mark nothing for a table that is its preset as it comes", () => {
+    expect(ruleLines(custom({})).filter((l) => l.was !== null)).toEqual([]);
   });
 });
 
 describe("rulesName", () => {
-  it("names the preset and mode, including for a table from before presets were recorded", () => {
-    expect(rulesName(EAST_COAST)).toBe("East Coast · Family");
-    const old = JSON.parse(
-      JSON.stringify({ ...WEST_COAST, mode: "competitive", preset: undefined }),
-    ) as RulesConfig;
-    expect(rulesName(old)).toBe("West Coast · Competitive");
+  it("names the preset, including for a table from before presets were recorded", () => {
+    expect(rulesName(EAST_COAST)).toBe("East Coast");
+    const old = JSON.parse(JSON.stringify({ ...WEST_COAST, preset: undefined })) as RulesConfig;
+    expect(rulesName(old)).toBe("West Coast");
   });
 });
 

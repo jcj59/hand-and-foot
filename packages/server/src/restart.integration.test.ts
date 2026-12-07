@@ -64,7 +64,7 @@ function viewOf(socket: Client): Promise<ViewUpdate> {
 async function playATable(
   server: HandAndFootServer,
   url: string,
-  options: RoomOptions = { mode: "family" },
+  options: RoomOptions = {},
 ): Promise<{
   seats: SeatCredentials[];
   sockets: Client[];
@@ -186,7 +186,6 @@ function scenarios(
     it("brings a table opened with rules of its own back under the same rules", async () => {
       const options: RoomOptions = {
         preset: "west-coast",
-        mode: "competitive",
         rules: { handSize: 12, footSize: 10, rounds: 1, layDownMinimums: [75], marvaRule: false },
       };
       const first = await boot(await freshStore());

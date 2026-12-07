@@ -1890,7 +1890,7 @@ describe("pausing", () => {
     expect(bar.compareDocumentPosition(players) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("explains a table that paused itself, and lets a competitive table resume it", async () => {
+  it("explains a table that paused itself, and lets a table with pausing off resume it", async () => {
     const { socket, sent } = fakeSocket();
     mount(
       socket,
@@ -1898,7 +1898,7 @@ describe("pausing", () => {
         clock: { paused: true, deadlineAt: null },
         room: {
           idlePaused: true,
-          config: { ...EAST_COAST, mode: "competitive", pauseEnabled: false },
+          config: { ...EAST_COAST, pauseEnabled: false },
         },
       }),
     );
@@ -1915,11 +1915,11 @@ describe("pausing", () => {
     expect(screen.queryByRole("status", { name: "Paused" })).toBeNull();
   });
 
-  it("is absent at a competitive table", () => {
-    // Where pausing is disabled by the mode, so a button would only be refused.
+  it("is absent where pausing is turned off", () => {
+    // Where pausing is turned off, so a button would only be refused.
     mount(
       fakeSocket().socket,
-      update({ room: { config: { ...EAST_COAST, mode: "competitive", pauseEnabled: false } } }),
+      update({ room: { config: { ...EAST_COAST, pauseEnabled: false } } }),
     );
     expect(screen.queryByRole("button", { name: /^pause$/i })).toBeNull();
   });
@@ -2442,7 +2442,7 @@ describe("the controls added from play-testing", () => {
     await waitFor(() => expect(sent).toEqual([{ event: "saveForLater", args: [] }]));
   });
 
-  it("offers no save once the match is over, nor at a competitive table", () => {
+  it("offers no save once the match is over, nor where pausing is off", () => {
     mount(fakeSocket().socket);
     act(() => useSession.setState({ result: scored([[0, 10]], 0) }));
     expect(screen.queryByRole("button", { name: "Save for later" })).toBeNull();
@@ -2452,11 +2452,7 @@ describe("the controls added from play-testing", () => {
       }),
     );
     act(() =>
-      useSession
-        .getState()
-        .applyRoom(
-          roomInfo({ config: { ...EAST_COAST, mode: "competitive", pauseEnabled: false } }),
-        ),
+      useSession.getState().applyRoom(roomInfo({ config: { ...EAST_COAST, pauseEnabled: false } })),
     );
     expect(screen.queryByRole("button", { name: "Save for later" })).toBeNull();
   });
@@ -4532,14 +4528,13 @@ describe("carrying on without a player", () => {
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("cy is still at the table");
   });
 
-  it("offers it only to the host, at a family table, with enough players left", () => {
+  it("offers it only to the host, with enough players left", () => {
     const away = {
       ...three,
       players: three.players.map((p) => (p.seat === 2 ? { ...p, connected: false } : p)),
     };
     const cases: RoomInfo[] = [
       { ...away, hostSeat: 1 },
-      { ...away, config: { ...away.config, mode: "competitive", pauseEnabled: false } },
       { ...away, players: away.players.filter((p) => p.seat !== 1) },
     ];
     for (const room of cases) {

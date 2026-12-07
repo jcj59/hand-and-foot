@@ -16,7 +16,7 @@ import { FakeClock } from "./clock";
 import { DEFAULT_RECONNECT_GRACE_MS, Room } from "./room";
 import { InMemoryRoomStore, type SeatRecord, type StoredRoom } from "./store";
 
-const FAMILY: RulesConfig = { ...EAST_COAST, mode: "family", pauseEnabled: true };
+const FAMILY: RulesConfig = { ...EAST_COAST, pauseEnabled: true };
 
 function openRoom(
   store: InMemoryRoomStore,
@@ -765,8 +765,8 @@ describe("a table stored before the rules editor", () => {
     const old = JSON.parse(
       JSON.stringify({
         ...WEST_COAST,
-        mode: "competitive",
-        pauseEnabled: false,
+        // The mode this record was written with, before there was only one.
+        mode: "family",
         preset: undefined,
       }),
     ) as RulesConfig;

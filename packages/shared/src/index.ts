@@ -38,8 +38,6 @@ export function isBlackThree(card: Card): boolean {
   return card.rank === "3" && (card.suit === "clubs" || card.suit === "spades");
 }
 
-export type GameMode = "family" | "competitive";
-
 /** How wild cards may be mixed into a meld (the East Coast vs. West Coast difference). */
 export type WildRatioRule = "naturals-exceed-wilds" | "naturals-equal-wilds";
 
@@ -114,13 +112,11 @@ export interface RulesConfig {
   /** What happens when the stock runs out mid-round. */
   readonly stockExhaustion: "reshuffle" | "end";
   readonly scoring: ScoringConfig;
-  readonly mode: GameMode;
   /**
-   * Whether any player may pause the table. Unrestricted by design in Family
-   * mode (2026-08-09): the player on the clock can pause their own turn, which
-   * makes `timers.capMs` a hard ceiling in Competitive play and a soft one at a
-   * family table. That is the intended trade, not an oversight — add a pause
-   * budget only if it is actually abused.
+   * Whether any player may pause the table. Unrestricted by design (2026-08-09):
+   * the player on the clock can pause their own turn, which makes `timers.capMs`
+   * a soft ceiling. That is the intended trade for a family game, not an
+   * oversight — add a pause budget only if it is actually abused.
    */
   readonly pauseEnabled: boolean;
   readonly timers: TurnTimers;

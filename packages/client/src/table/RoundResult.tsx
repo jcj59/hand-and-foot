@@ -54,13 +54,13 @@ export interface RoundResultActions {
   /** Say ready for the next round of the match. Offered until the last round. */
   readonly onNextRound: () => void;
   /**
-   * Carry on without a player who has gone. Offered to the host, between rounds of
-   * a family game, for each player not at the table.
+   * Carry on without a player who has gone. Offered to the host, between rounds,
+   * for each player not at the table.
    */
   readonly onRemovePlayer: (seat: number) => void;
   /**
    * Put the match away between rounds, to be finished another day. Offered until
-   * the last round, at family tables, as pausing is.
+   * the last round, where pausing is on.
    */
   readonly onSaveForLater: () => void;
   /**
@@ -148,15 +148,10 @@ export function RoundResult({
   // Who the table waits on between rounds: the people still playing. A computer
   // player is always ready.
   const waitedOn = playing.filter((p) => !p.bot);
-  const family = config.mode === "family";
   // Who the host could carry on without: anyone still in the match but not at the
   // table, while enough would be left to deal to.
   const absent =
-    actions &&
-    !result.matchOver &&
-    family &&
-    mySeat === room.hostSeat &&
-    playing.length > MIN_PLAYERS
+    actions && !result.matchOver && mySeat === room.hostSeat && playing.length > MIN_PLAYERS
       ? playing.filter((p) => !p.connected && p.seat !== mySeat)
       : [];
   const headline = result.matchOver
@@ -452,7 +447,7 @@ export function RoundResult({
           {notice}
         </p>
       )}
-      {actions && !result.matchOver && family && playing.length > MIN_PLAYERS && (
+      {actions && !result.matchOver && playing.length > MIN_PLAYERS && (
         <p className="m-0 text-xs text-quiet">
           Leaving now takes you out of the match; the others carry on without you.
         </p>

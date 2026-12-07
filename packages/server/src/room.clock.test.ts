@@ -204,7 +204,7 @@ describe("pausing the clock", () => {
   });
 
   it("lets the player on the clock pause their own turn indefinitely", () => {
-    // The soft-cap consequence of unrestricted family-mode pause, pinned so it
+    // The soft-cap consequence of unrestricted pause, pinned so it
     // is a known trade rather than a surprise.
     const { room, clock } = started();
     room.setPaused(0, true);
@@ -214,7 +214,7 @@ describe("pausing the clock", () => {
   });
 
   it("keeps the cap hard when pausing is off", () => {
-    const { room, clock } = started({ mode: "competitive", pauseEnabled: false });
+    const { room, clock } = started({ pauseEnabled: false });
     expect(room.setPaused(0, true).ok).toBe(false);
     clock.advance(baseMs + discardGraceMs);
     expect(room.gameState!.currentSeat).toBe(1);

@@ -190,8 +190,7 @@ describe("rule presets", () => {
     expect(capMs + discardGraceMs).toBeLessThanOrEqual(200_000);
   });
 
-  it("pairs the family mode with pausing enabled", () => {
-    expect(EAST_COAST.mode).toBe("family");
+  it("has pausing enabled", () => {
     expect(EAST_COAST.pauseEnabled).toBe(true);
   });
 });

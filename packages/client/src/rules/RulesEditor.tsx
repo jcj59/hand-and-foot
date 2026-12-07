@@ -25,7 +25,7 @@ export interface RulesEditorProps {
 
 export function RulesEditor({ choice, onChange }: RulesEditorProps): React.ReactElement {
   const draft = draftRules(choice);
-  const preset = baseRules(choice.preset, choice.mode);
+  const preset = baseRules(choice.preset);
   const was = new Map(ruleLines(draft).map((line) => [line.id, line.was]));
   const set = (next: RulesConfig): void => onChange(withDraft(choice, next));
   const setScore = (key: keyof ScoringConfig, value: number): void =>

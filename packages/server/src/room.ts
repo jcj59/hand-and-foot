@@ -835,11 +835,10 @@ export class Room {
   }
 
   /**
-   * Take every player who walked away from a family game out of the match, once
-   * the round they left in is over, so the next round is dealt without them rather
-   * than played for them by the default policy. Nothing happens mid-round, at a
-   * competitive table, or once it would leave too few players: there a player who
-   * left goes on being played for, as before.
+   * Take every player who walked away out of the match, once the round they left
+   * in is over, so the next round is dealt without them rather than played for
+   * them by the default policy. Nothing happens mid-round, or once it would leave
+   * too few players: there a player who left goes on being played for, as before.
    */
   private removeLeavers(): boolean {
     if (!this.state?.roundEnded) return false;
@@ -1030,11 +1029,11 @@ export class Room {
   }
 
   setPaused(seat: number, paused: boolean): RoomResult<undefined> {
-    // A table that paused itself can be resumed at any table, competitive ones
-    // included: nobody chose to pause it, so nobody is using a pause they are not
-    // allowed.
+    // A table that paused itself can be resumed even where pausing is turned off:
+    // nobody chose to pause it, so nobody is using a pause they are not allowed.
     const resumingIdle = !paused && this.idlePaused;
-    if (!this.config.pauseEnabled && !resumingIdle) return fail("pausing is disabled in this mode");
+    if (!this.config.pauseEnabled && !resumingIdle)
+      return fail("pausing is turned off at this table");
     if (!this.players[seat]) return fail("no such seat");
     if (paused && this.paused) return fail("the table is already paused");
     if (!paused && !this.paused) return fail("the table is not paused");
@@ -1042,8 +1041,8 @@ export class Room {
       return fail("only the host can pick a saved game back up");
     }
     // Any player may pause, including the one on the clock, and any player may
-    // resume — a deliberate family-mode choice rather than an oversight. It makes
-    // the turn cap soft here and hard in competitive play, where pausing is off.
+    // resume — a deliberate choice rather than an oversight. It makes the turn cap
+    // soft wherever pausing is on.
     if (paused) {
       this.pausedSeat = seat;
       this.pausedAt = this.deps.clock.now();
@@ -1141,7 +1140,8 @@ export class Room {
    * dealt around them.
    */
   saveForLater(seat: number): RoomResult<undefined> {
-    if (!this.config.pauseEnabled) return fail("saving a game for later is for family games");
+    if (!this.config.pauseEnabled)
+      return fail("saving a game for later needs pausing turned on at the table");
     if (!this.players[seat]) return fail("no such seat");
     if (!this.started) return fail("the game has not started");
     if (this.matchOver) return fail("the game is over; there is nothing to save");

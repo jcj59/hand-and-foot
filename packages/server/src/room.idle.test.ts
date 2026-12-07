@@ -14,7 +14,7 @@ const T0 = 1_700_000_000_000;
 const { baseMs, discardGraceMs } = EAST_COAST.timers;
 /** Long enough for the seat on turn to run out of time, grace and all. */
 const WHOLE_TURN = baseMs + discardGraceMs;
-const COMPETITIVE: RulesConfig = baseRules("east-coast", "competitive");
+const NO_PAUSE: RulesConfig = { ...baseRules("east-coast"), pauseEnabled: false };
 
 function started(
   config: RulesConfig = EAST_COAST,
@@ -104,17 +104,17 @@ describe("a table nobody is playing", () => {
     expect(room.paused).toBe(true);
   });
 
-  it("pauses a competitive table too, which anyone there can resume", () => {
-    const { room, clock } = started(COMPETITIVE);
+  it("pauses a table where pausing is off too, which anyone there can resume", () => {
+    const { room, clock } = started(NO_PAUSE);
     timeOut(room, clock);
     timeOut(room, clock);
     expect(room.paused).toBe(true);
-    // Players still cannot pause a competitive table themselves.
+    // Players still cannot pause such a table themselves.
     expect(room.setPaused(1, false)).toEqual({ ok: true, value: undefined });
     expect(room.paused).toBe(false);
     expect(room.setPaused(0, true)).toEqual({
       ok: false,
-      error: "pausing is disabled in this mode",
+      error: "pausing is turned off at this table",
     });
     // Resumed, the clock runs again, and a fresh lap is needed to pause again.
     timeOut(room, clock);
@@ -183,10 +183,10 @@ describe("how long a table is kept", () => {
     expect(lobby.saveForLater(0)).toEqual({ ok: false, error: "the game has not started" });
     const { room } = started();
     expect(room.saveForLater(5)).toEqual({ ok: false, error: "no such seat" });
-    const competitive = started(COMPETITIVE).room;
-    expect(competitive.saveForLater(0)).toEqual({
+    const noPause = started(NO_PAUSE).room;
+    expect(noPause.saveForLater(0)).toEqual({
       ok: false,
-      error: "saving a game for later is for family games",
+      error: "saving a game for later needs pausing turned on at the table",
     });
   });
 

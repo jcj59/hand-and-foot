@@ -69,14 +69,6 @@ describe("removing a player between rounds", () => {
     expect(applyAction(s, remove(1))).toEqual({ ok: false, error: "the match is over" });
   });
 
-  it("is refused at a competitive table", () => {
-    const s = finishRound(deal(3, { ...SHORT, mode: "competitive", pauseEnabled: false }, 5));
-    expect(applyAction(s, remove(1))).toEqual({
-      ok: false,
-      error: "only a family game can carry on without a player",
-    });
-  });
-
   it("is refused for a seat that is not at the table", () => {
     const s = finishRound(deal(3, SHORT, 5));
     for (const seat of [-1, 3, 1.5, Number.NaN]) {

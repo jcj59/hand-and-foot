@@ -5,7 +5,7 @@
  * and three computers at Standard, the four-player table the game is made for.
  */
 import { BOT_LEVELS, MAX_PLAYERS, resolveRules } from "@hf/shared";
-import { loadRulesChoice, rebased, type RulesChoice } from "../rules/customRules";
+import { loadRulesChoice, type RulesChoice } from "../rules/customRules";
 import type { PlannedBot } from "./sheets";
 
 export const PRACTICE_KEY = "hf.practice";
@@ -22,7 +22,7 @@ export function loadPractice(): PracticeSetup {
   const fallback = (): PracticeSetup => {
     const last = loadRulesChoice();
     return {
-      choice: last.mode === "family" ? last : rebased(last, last.preset, "family"),
+      choice: last,
       bots: [STANDARD, STANDARD, STANDARD],
     };
   };
@@ -31,7 +31,7 @@ export function loadPractice(): PracticeSetup {
     if (raw === null) return fallback();
     const parsed = JSON.parse(raw) as Partial<PracticeSetup>;
     const { choice, bots } = parsed;
-    if (!choice || choice.mode !== "family" || !resolveRules(choice).ok) return fallback();
+    if (!choice || !resolveRules(choice).ok) return fallback();
     if (
       !Array.isArray(bots) ||
       bots.length < 1 ||
@@ -47,7 +47,7 @@ export function loadPractice(): PracticeSetup {
       return fallback();
     }
     return {
-      choice: { preset: choice.preset, mode: "family", rules: choice.rules ?? {} },
+      choice: { preset: choice.preset, rules: choice.rules ?? {} },
       bots: bots.map((b) => ({ level: b.level, name: b.name })),
     };
   } catch {

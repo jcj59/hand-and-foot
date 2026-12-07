@@ -85,7 +85,6 @@ function contract(name: string, open: () => Promise<RoomStore>): void {
     it("gives back a table's own rules whole, and rules stored before they named a preset", async () => {
       const custom = resolveRules({
         preset: "west-coast",
-        mode: "competitive",
         rules: { rounds: 2, layDownMinimums: [0, 500], scoring: { redThree: -1000 } },
       });
       if (!custom.ok) throw new Error(custom.error);

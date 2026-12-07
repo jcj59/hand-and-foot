@@ -310,34 +310,29 @@ describe("choosing the rules when creating a room", () => {
     const { host } = await seatTwo();
     const info = await waitFor(host, "room", () => true);
     expect(info.config.wildRatio).toBe("naturals-exceed-wilds");
-    expect(info.config.mode).toBe("family");
     expect(info.config.pauseEnabled).toBe(true);
   });
 
-  it("honors the creator's preset and mode over the wire", async () => {
+  it("honors the creator's preset over the wire", async () => {
     const { port } = await boot();
     const host = await connect(port);
     // Attached first: the room broadcast goes out with the ack.
     const opened = waitFor(host, "room", () => true);
-    const created = await createRoom(host, "ana", {
-      preset: "west-coast",
-      mode: "competitive",
-    });
+    const created = await createRoom(host, "ana", { preset: "west-coast" });
     expect(created.ok).toBe(true);
     if (!created.ok) return;
 
     const info = await opened;
     expect(info.config.wildRatio).toBe("naturals-equal-wilds");
-    expect(info.config.mode).toBe("competitive");
-    expect(info.config.pauseEnabled).toBe(false);
+    expect(info.config.pauseEnabled).toBe(true);
   });
 
   it("actually enforces the chosen rules, not just reports them", async () => {
-    // A competitive table is one where the clock cannot be stopped, and the
-    // server has to refuse the pause, not merely render a different label.
+    // A table that turned pausing off is one where the clock cannot be stopped,
+    // and the server has to refuse the pause, not merely render a different label.
     const { port } = await boot();
     const host = await connect(port);
-    const created = await createRoom(host, "ana", { mode: "competitive" });
+    const created = await createRoom(host, "ana", { rules: { pauseEnabled: false } });
     expect(created.ok).toBe(true);
     if (!created.ok) return;
     const guest = await connect(port);
