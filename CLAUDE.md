@@ -785,8 +785,8 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   the marker is scrolled out of a clipping ancestor), so neither a chip nor a short seat box clips
   it. `EMOTE_SHOW_MS` 3000 (pinned, `--emote-ms`), phrases keep `REACTION_SHOW_MS`; `shownFor(id)`.
   Sound: `reactionSound(id, own, now, playing)` in `sounds.ts` is the one decision (emote: its
-  recording `EMOTE_RECORDING[id]`, own too, one file per emote; at most `EMOTE_SOUNDS_AT_ONCE` 2 overlapping for
-  `EMOTE_SOUND_MS` 1800 each; another player's phrase or old emoji: the blip; own phrase or unknown
+  recording `EMOTE_RECORDING[id]`, own too, one file per emote; at most `EMOTE_SOUNDS_AT_ONCE` 2
+  overlapping for `EMOTE_SOUND_MS` 1800 each; another player's phrase or old emoji: the blip; own phrase or unknown
   id: none). Recordings `public/sounds/emote-*.mp3`, one per emote (sources in `LICENSE.txt`), loaded
   with the card sounds, the blip standing in until loaded, gain `EMOTE_GAIN`. Harness: `EMOTE=<id>`
   with mode `react` (Cyrus and the viewer), `REDUCED_MOTION=1`.
