@@ -354,9 +354,11 @@ function EmoteBubble({
         <div ref={face} aria-hidden className="pointer-events-none fixed top-0 left-0 z-30">
           <div className={EMOTE_HANG[at]}>
             <div
-              // The fade lasts as long as the emote is shown; see `.emote-pop`.
+              // The fade lasts as long as the emote is shown; see `.emote-pop`. The
+              // tile is about three quarters of the drawing (the rest is room for
+              // hands, steam and confetti), so it is 55px across, 75 on a computer.
               style={{ "--emote-ms": `${EMOTE_SHOW_MS}ms` } as CSSProperties}
-              className={`emote-pop ${at === "chip" ? "size-[88px]" : "size-[88px] md:size-[120px]"} drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]`}
+              className={`emote-pop ${at === "chip" ? "size-[72px]" : "size-[72px] md:size-[99px]"} drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]`}
             >
               <EmoteFace avatar={avatar} id={id} className="size-full" />
             </div>
@@ -379,7 +381,7 @@ export interface ReactionPickerProps {
 }
 
 /**
- * The button and what it opens: the eight emotes in a grid, drawn on the
+ * The button and what it opens: the twelve emotes in a grid, drawn on the
  * player's own face, the phrases beside them, and the switch to mute other
  * players'. After sending it rests for a moment.
  */

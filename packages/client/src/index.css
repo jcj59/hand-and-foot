@@ -266,25 +266,28 @@ body[data-resizing="horizontal"] * {
 .emote-pop {
   animation: emote-pop var(--emote-ms, 3000ms) ease-out both;
 }
-/* The whole face moves about its middle (the head, in the view's units). */
-.emote-motion {
+/* The emotes' motion, from the approved avatar sheet (timings, easing and counts
+   are the sheet's). `emote-m-*` moves the whole face about the head's middle in
+   the view's units; `emote-p-*` moves one part about its own middle. Each ends
+   where the still picture has it, so the picker's still is the held frame. */
+.emote-m {
   transform-box: view-box;
-  transform-origin: 20px 24px;
+  transform-origin: 50px 55px;
 }
-@keyframes emote-shake {
+.emote-m-chuckle {
+  animation: emote-chuckle 280ms ease-in-out 200ms 8;
+}
+@keyframes emote-chuckle {
   0%,
   100% {
-    transform: rotate(0);
+    transform: translateY(1.5px) scale(1.03, 0.97);
   }
-  25% {
-    transform: rotate(-9deg) translateY(-1px);
-  }
-  75% {
-    transform: rotate(9deg) translateY(-1px);
+  50% {
+    transform: translateY(-7px) scale(0.99, 1.02);
   }
 }
-.emote-shake {
-  animation: emote-shake 320ms ease-in-out 200ms 6;
+.emote-m-sob {
+  animation: emote-sob 420ms ease-in-out 200ms 5;
 }
 @keyframes emote-sob {
   0%,
@@ -292,11 +295,11 @@ body[data-resizing="horizontal"] * {
     transform: translateY(0) scaleY(1);
   }
   50% {
-    transform: translateY(1.5px) scaleY(0.95);
+    transform: translateY(3.5px) scaleY(0.95);
   }
 }
-.emote-sob {
-  animation: emote-sob 420ms ease-in-out 200ms 5;
+.emote-m-rage {
+  animation: emote-rage 90ms linear 250ms 18;
 }
 @keyframes emote-rage {
   0%,
@@ -304,14 +307,14 @@ body[data-resizing="horizontal"] * {
     transform: translateX(0);
   }
   25% {
-    transform: translateX(-1.6px) rotate(-2deg);
+    transform: translateX(-4px) rotate(-2deg);
   }
   75% {
-    transform: translateX(1.6px) rotate(2deg);
+    transform: translateX(4px) rotate(2deg);
   }
 }
-.emote-rage {
-  animation: emote-rage 90ms linear 250ms 18;
+.emote-m-nod {
+  animation: emote-nod 380ms ease-in-out 350ms 2;
 }
 @keyframes emote-nod {
   0%,
@@ -319,28 +322,28 @@ body[data-resizing="horizontal"] * {
     transform: translateY(0) rotate(0);
   }
   40% {
-    transform: translateY(2.5px) rotate(3deg);
+    transform: translateY(6px) rotate(3deg);
   }
 }
-.emote-nod {
-  animation: emote-nod 380ms ease-in-out 350ms 2;
+.emote-m-jolt {
+  animation: emote-jolt 600ms cubic-bezier(0.2, 0.8, 0.3, 1) 150ms both;
 }
 @keyframes emote-jolt {
   0% {
     transform: translateY(0) scale(1);
   }
   30% {
-    transform: translateY(-5px) scale(1.1);
+    transform: translateY(-12px) scale(1.1);
   }
   60% {
     transform: translateY(0) scale(1.04);
   }
   100% {
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
-.emote-jolt {
-  animation: emote-jolt 600ms cubic-bezier(0.2, 0.8, 0.3, 1) 150ms both;
+.emote-m-bounce {
+  animation: emote-bounce 380ms ease-in-out 200ms 5;
 }
 @keyframes emote-bounce {
   0%,
@@ -348,54 +351,108 @@ body[data-resizing="horizontal"] * {
     transform: translateY(0);
   }
   45% {
-    transform: translateY(-5px);
+    transform: translateY(-12px);
   }
 }
-.emote-bounce {
-  animation: emote-bounce 380ms ease-in-out 200ms 5;
+.emote-m-lean {
+  animation: emote-lean 600ms ease-out 200ms both;
 }
-@keyframes emote-cringe {
-  0% {
-    transform: scale(1) rotate(0);
+@keyframes emote-lean {
+  from {
+    transform: none;
   }
-  30%,
-  80% {
-    transform: scale(0.9, 0.86) rotate(-6deg) translateY(2px);
+  to {
+    transform: rotate(-6deg) translateX(-2px);
   }
+}
+.emote-m-yell {
+  animation:
+    emote-yell-in 150ms ease-out 200ms both,
+    emote-yell-shake 84ms linear 350ms 14;
+}
+@keyframes emote-yell-in {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes emote-yell-shake {
+  0%,
   100% {
-    transform: scale(0.95, 0.93) rotate(-4deg) translateY(1px);
+    transform: scale(1.06) translate(0, 0);
+  }
+  25% {
+    transform: scale(1.07) translate(-1.9px, 0.8px);
+  }
+  50% {
+    transform: scale(1.06) translate(0.6px, -1px);
+  }
+  75% {
+    transform: scale(1.07) translate(1.9px, 0.6px);
   }
 }
-.emote-cringe {
-  animation: emote-cringe 900ms ease-out 200ms both;
+.emote-m-shiver {
+  animation: emote-shiver 70ms linear 200ms 30;
+}
+@keyframes emote-shiver {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-1.6px) rotate(-0.6deg);
+  }
+  75% {
+    transform: translateX(1.6px) rotate(0.6deg);
+  }
+}
+.emote-m-tilt {
+  animation: emote-tilt 500ms ease-out 650ms both;
 }
 @keyframes emote-tilt {
-  0% {
+  from {
     transform: rotate(0);
   }
-  100% {
+  to {
     transform: rotate(-7deg);
   }
 }
-.emote-tilt {
-  animation: emote-tilt 500ms ease-out 650ms both;
-}
-/* Parts that move on their own, about their own middle. Each rests where the
-   still face has it, so reduced motion (no animation at all) shows the expression. */
-.emote-jaw,
-.emote-flush,
-.emote-steam,
-.emote-sweat,
-.emote-drop,
-.emote-thumb,
-.emote-arms,
-.emote-joy-left,
-.emote-joy-right,
-.emote-confetti {
+
+.emote-p {
   transform-box: fill-box;
   transform-origin: center;
 }
-.emote-jaw {
+/* Unrolls from its middle: the sheet's general part rule came after its own left origin. */
+.emote-p-horn {
+  animation: emote-horn 480ms ease-in-out 300ms 5 alternate;
+}
+@keyframes emote-horn {
+  from {
+    transform: scaleX(0.3);
+  }
+}
+.emote-p-chatter {
+  animation: emote-chatter 90ms ease-in-out 200ms 24 alternate;
+}
+@keyframes emote-chatter {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.8px);
+  }
+}
+.emote-p-thumb {
+  animation: emote-thumb-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 250ms both;
+}
+@keyframes emote-thumb-in {
+  from {
+    transform: translateY(46px);
+  }
+}
+.emote-p-jaw {
   transform-origin: top;
   animation: emote-jaw 450ms cubic-bezier(0.3, 1.6, 0.5, 1) 150ms both;
 }
@@ -404,15 +461,7 @@ body[data-resizing="horizontal"] * {
     transform: scaleY(0.25);
   }
 }
-.emote-thumb {
-  animation: emote-thumb 500ms cubic-bezier(0.3, 1.6, 0.5, 1) 250ms both;
-}
-@keyframes emote-thumb {
-  from {
-    transform: scale(0) rotate(-40deg);
-  }
-}
-.emote-flush {
+.emote-p-flush {
   transform-origin: bottom;
   animation: emote-flush 700ms ease-out 100ms both;
 }
@@ -421,108 +470,216 @@ body[data-resizing="horizontal"] * {
     transform: scaleY(0);
   }
 }
-.emote-steam {
+.emote-p-steam {
   animation: emote-steam 700ms ease-out 400ms 3 both;
 }
 @keyframes emote-steam {
   0% {
     opacity: 0;
-    transform: translateY(4px) scale(0.5);
+    transform: translateY(10px) scale(0.5);
   }
   40% {
-    opacity: 0.9;
+    opacity: 0.95;
   }
   100% {
-    opacity: 0.9;
-    transform: translateY(-2px) scale(1);
+    opacity: 0.95;
+    transform: translateY(-5px) scale(1);
   }
 }
-.emote-sweat {
+.emote-p-sweat {
   animation: emote-sweat 1400ms ease-in 300ms both;
 }
 @keyframes emote-sweat {
   from {
     opacity: 0;
-    transform: translateY(-5px);
+    transform: translateY(-12px);
   }
   30% {
     opacity: 1;
   }
 }
-.emote-drop {
-  animation: emote-drop 700ms cubic-bezier(0.5, 0, 0.6, 1.5) 250ms both;
+.emote-p-drop {
+  animation: emote-drop-on 700ms cubic-bezier(0.5, 0, 0.6, 1.5) 250ms both;
 }
-@keyframes emote-drop {
+@keyframes emote-drop-on {
   from {
-    transform: translateY(-34px);
+    transform: translateY(-80px);
   }
 }
-.emote-arms {
-  transform-origin: bottom;
-  animation: emote-arms 380ms ease-in-out 200ms 5;
+.emote-p-joyl {
+  animation: emote-joyl 720ms cubic-bezier(0.3, 0.6, 0.5, 1) 200ms 3;
 }
-@keyframes emote-arms {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  45% {
-    transform: scaleY(1.12) translateY(-2px);
-  }
+.emote-p-joyr {
+  animation: emote-joyr 720ms cubic-bezier(0.3, 0.6, 0.5, 1) 200ms 3;
 }
-.emote-joy-left,
-.emote-joy-right {
-  animation: emote-joy-left 640ms ease-out 200ms 3;
-}
-.emote-joy-right {
-  animation-name: emote-joy-right;
-}
-@keyframes emote-joy-left {
-  from {
+@keyframes emote-joyl {
+  0% {
     opacity: 0;
-    transform: translate(3px, -1px) scale(0.5);
-  }
-  30% {
-    opacity: 1;
-  }
-}
-@keyframes emote-joy-right {
-  from {
-    opacity: 0;
-    transform: translate(-3px, -1px) scale(0.5);
-  }
-  30% {
-    opacity: 1;
-  }
-}
-.emote-stream {
-  stroke-dasharray: 3 1.6;
-  animation: emote-stream 500ms linear infinite;
-}
-@keyframes emote-stream {
-  to {
-    stroke-dashoffset: -4.6;
-  }
-}
-/* A still face (the picker's) holds every part where it rests. */
-svg[data-still] * {
-  animation: none !important;
-}
-.emote-confetti {
-  animation: emote-confetti 1100ms cubic-bezier(0.2, 0.7, 0.4, 1) var(--delay, 0ms) both;
-}
-@keyframes emote-confetti {
-  from {
-    opacity: 0;
-    transform: translateY(-14px) rotate(-180deg);
+    transform: translate(6px, -4px) scale(0.3);
   }
   20% {
     opacity: 1;
   }
+  55% {
+    transform: translate(-2px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-5px, 12px) scale(0.9);
+  }
+}
+@keyframes emote-joyr {
+  0% {
+    opacity: 0;
+    transform: translate(-6px, -4px) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate(2px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(5px, 12px) scale(0.9);
+  }
+}
+.emote-p-stream {
+  stroke-dasharray: 7 4;
+  animation: emote-stream 500ms linear infinite;
+}
+@keyframes emote-stream {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+.emote-p-confetti {
+  animation: emote-confetti 900ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes emote-confetti {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-90deg);
+  }
+}
+.emote-p-pick {
+  animation: emote-pick 300ms ease-in-out 300ms 8 alternate;
+}
+@keyframes emote-pick {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(2.7px);
+  }
+}
+.emote-p-picknose {
+  animation: emote-pick-nose 300ms ease-in-out 300ms 8 alternate;
+}
+@keyframes emote-pick-nose {
+  from {
+    transform: translateY(-0.7px) scaleY(1.04);
+  }
+  to {
+    transform: none;
+  }
+}
+.emote-p-shrugb {
+  animation: emote-shrug-bust 1500ms ease-in-out 200ms both;
+}
+@keyframes emote-shrug-bust {
+  0% {
+    transform: translateY(3px);
+  }
+  22%,
+  100% {
+    transform: none;
+  }
+}
+.emote-p-shrugh {
+  animation: emote-shrug-hands 1500ms ease-in-out 200ms both;
+}
+@keyframes emote-shrug-hands {
+  0% {
+    transform: translateY(26px);
+  }
+  22% {
+    transform: translateY(-2.5px);
+  }
+  40% {
+    transform: translateY(1px);
+  }
+  58% {
+    transform: translateY(-2.5px);
+  }
+  76% {
+    transform: translateY(1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+.emote-p-eyeroll {
+  animation: emote-eye-roll 1500ms ease-in-out 200ms both;
+}
+@keyframes emote-eye-roll {
+  0%,
+  8% {
+    transform: translate(-1.7px, 2.9px);
+  }
+  30%,
+  100% {
+    transform: none;
+  }
+}
+.emote-p-heart {
+  animation: emote-heart-fly 1200ms ease-out 300ms 2;
+}
+@keyframes emote-heart-fly {
+  0% {
+    opacity: 0;
+    transform: translate(-14px, 6px) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -14px) scale(1.25);
+  }
+}
+.emote-p-yellh {
+  animation: emote-yell-hands 84ms linear 350ms 14;
+}
+@keyframes emote-yell-hands {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.8px);
+  }
+}
+.emote-p.emote-p-yellgrasp {
+  transform-box: view-box;
+  animation: emote-yell-grasp 392ms ease-in-out 350ms 3;
+}
+@keyframes emote-yell-grasp {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(var(--r)) scale(0.9);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* The face pops in and fades but holds still, with its expression drawn. */
-  svg[data-emote] * {
+  /* The face pops in and fades but holds still, with its expression drawn. As
+     on the approved sheet, only the tears' dashes keep flowing (a stroke, not a
+     movement of the face). */
+  .emote-m,
+  .emote-p {
     animation: none !important;
   }
   .emote-pop {

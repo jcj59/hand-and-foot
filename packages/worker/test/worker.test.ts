@@ -22,6 +22,7 @@ import {
 } from "@hf/server/core";
 import {
   EAST_COAST,
+  fromLegacyAvatar,
   MATCH_PATH,
   MATCHES_PATH,
   WEST_COAST,
@@ -1211,8 +1212,31 @@ describe("match history", () => {
 });
 
 describe("pictures", () => {
-  const ana = { background: "rose", skin: "sand", eyes: "wink", mouth: "grin", top: "crown" };
-  const ben = { background: "teal", skin: "cocoa", eyes: "shades", mouth: "beard", top: "cap" };
+  const ana = {
+    faceShape: "heart",
+    skin: "sand",
+    nose: "line",
+    eyes: "wink",
+    eyeColor: "green",
+    brows: "arched",
+    glasses: "none",
+    mouth: "grin",
+    hair: "long",
+    hairColor: "auburn",
+    facialHair: "none",
+    headwear: "crown",
+    outfit: "sweater",
+    outfitColor: "wine",
+    background: "rose",
+  };
+  // Sent by a page from before the fifteen parts: seated, in today's parts.
+  const ben = {
+    background: "teal",
+    skin: "cocoa",
+    eyes: "shades",
+    mouth: "beard",
+    top: "cap",
+  } as const;
 
   it("are shown to the table, a forged one is dropped, and each travels to the next game", async () => {
     const host = client();
@@ -1222,9 +1246,9 @@ describe("pictures", () => {
     if (!opened.ok) throw new Error(opened.error);
     const code = opened.data.roomId;
     await ask(guest, "joinRoom", { roomId: code, name: "Ben", avatar: ben });
-    await ask(third, "joinRoom", { roomId: code, name: "Cal", avatar: { ...ana, top: "halo" } });
+    await ask(third, "joinRoom", { roomId: code, name: "Cal", avatar: { ...ana, hair: "halo" } });
     const pictures = await insideTable(code, (room) => room.info().players.map((p) => p.avatar));
-    expect(pictures).toEqual([ana, ben, undefined]);
+    expect(pictures).toEqual([ana, fromLegacyAvatar(ben), undefined]);
 
     const dealt = nextView(host);
     await ask(host, "startGame");
@@ -1240,7 +1264,7 @@ describe("pictures", () => {
     const next = await insideTable(first.data.roomId, (room) =>
       room.info().players.map((p) => p.avatar),
     );
-    expect(next).toEqual([ana, ben]);
+    expect(next).toEqual([ana, fromLegacyAvatar(ben)]);
   });
 });
 

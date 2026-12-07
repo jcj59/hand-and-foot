@@ -17,14 +17,45 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { LastMove, RoundEnded } from "@hf/shared";
-import { PICKER_EMOTES, isReactionId } from "@hf/shared";
+import { isReactionId } from "@hf/shared";
 import { installAudio, onAudioContext, useAudioBlocked, withAudio } from "./audio";
 import { isEmote, type EmoteId } from "./emotes";
 
 /** A recorded card sound, one per kind of move; see `public/sounds`. */
 export type CardSound = "draw" | "discard" | "meld" | "take-back";
-/** An emote's own recorded sound (a laugh, a sob, a party horn); see `public/sounds`. */
-export type EmoteSound = `emote-${EmoteId}`;
+/** The emotes with a recording of their own (a laugh, a sob, a party horn); see `public/sounds`. */
+const RECORDED_EMOTES = [
+  "laugh",
+  "cry",
+  "angry",
+  "thumbs-up",
+  "wow",
+  "party",
+  "grimace",
+  "cool",
+] as const satisfies readonly EmoteId[];
+/** An emote recording, by the emote it was made for. */
+export type EmoteSound = `emote-${(typeof RECORDED_EMOTES)[number]}`;
+
+/**
+ * The recording each emote plays: its own, or, for the emotes added with the
+ * avatar sheet, the nearest of the others in spirit (a kiss chimes, a nose pick
+ * pops, a shrug whistles down, a yell growls).
+ */
+export const EMOTE_RECORDING: Readonly<Record<EmoteId, EmoteSound>> = {
+  laugh: "emote-laugh",
+  cry: "emote-cry",
+  angry: "emote-angry",
+  "thumbs-up": "emote-thumbs-up",
+  wow: "emote-wow",
+  party: "emote-party",
+  grimace: "emote-grimace",
+  cool: "emote-cool",
+  kiss: "emote-cool",
+  pick: "emote-thumbs-up",
+  shrug: "emote-grimace",
+  yell: "emote-angry",
+};
 /** Anything played from a recording rather than synthesized. */
 export type Recorded = CardSound | EmoteSound;
 /** `pile` is the draw's recording played lower and slower: a draw, but more of it. */
@@ -45,7 +76,7 @@ const CARD_SOUNDS: readonly CardSound[] = ["draw", "discard", "meld", "take-back
 /** Every recording and the file it is in, beside the page. */
 const RECORDINGS: readonly (readonly [Recorded, string])[] = [
   ...CARD_SOUNDS.map((name) => [name, `/sounds/${name}.wav`] as const),
-  ...PICKER_EMOTES.map((id) => [`emote-${id}`, `/sounds/emote-${id}.mp3`] as const),
+  ...RECORDED_EMOTES.map((id) => [`emote-${id}`, `/sounds/emote-${id}.mp3`] as const),
 ];
 
 /** What the table looked like at one moment, as far as sound is concerned. */
@@ -115,7 +146,7 @@ export function reactionSound(
   const still = playing.filter((end) => end > now);
   if (isEmote(id)) {
     if (still.length >= EMOTE_SOUNDS_AT_ONCE) return { sound: null, playing: still };
-    return { sound: `emote-${id}`, playing: [...still, now + EMOTE_SOUND_MS] };
+    return { sound: EMOTE_RECORDING[id], playing: [...still, now + EMOTE_SOUND_MS] };
   }
   if (own || !isReactionId(id)) return { sound: null, playing: still };
   return { sound: "reaction", playing: still };

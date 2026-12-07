@@ -147,13 +147,18 @@ describe("quick reactions", () => {
       "marva",
       "you-stink",
       "crud",
+      // The avatar sheet's emotes (2026-12).
+      "kiss",
+      "pick",
+      "shrug",
+      "yell",
     ]);
     // The picker shows a chosen few, so this only bounds how far the wire list
     // grows: a cap that keeps an accidental flood of ids out of review.
     expect(REACTIONS.length).toBeLessThanOrEqual(40);
   });
 
-  it("offer the user's eight emotes and fourteen phrases, in the user's order", () => {
+  it("offer the user's twelve emotes and fourteen phrases, in the user's order", () => {
     expect(PICKER_EMOTES).toEqual([
       "laugh",
       "cry",
@@ -163,6 +168,10 @@ describe("quick reactions", () => {
       "party",
       "grimace",
       "cool",
+      "kiss",
+      "pick",
+      "shrug",
+      "yell",
     ]);
     const label = (id: string) => REACTIONS.find((r) => r.id === id)?.label;
     expect(PICKER_EMOTES.map(label)).toEqual([
@@ -172,8 +181,12 @@ describe("quick reactions", () => {
       "Thumbs up",
       "Wow",
       "Cheering",
-      "Oops",
+      "Chattering",
       "Smug",
+      "Kiss",
+      "Nose pick",
+      "Shrug",
+      "Yell",
     ]);
     expect(PICKER_PHRASES.map(label)).toEqual([
       "Good game",

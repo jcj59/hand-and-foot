@@ -357,11 +357,10 @@ describe("handing hosting on", () => {
 describe("pictures in the lobby", () => {
   it("shows each player's face: the one they chose, or the one their name gives", () => {
     const ana = {
+      ...defaultAvatar("ana"),
+      hair: "bun",
+      headwear: "crown",
       background: "rose",
-      skin: "sand",
-      eyes: "wink",
-      mouth: "grin",
-      top: "crown",
     } as const;
     seated(
       0,
@@ -377,7 +376,7 @@ describe("pictures in the lobby", () => {
       f.getAttribute("data-avatar"),
     );
     expect(faces).toEqual([
-      "rose sand wink grin crown",
+      Object.values(ana).join(" "),
       Object.values(defaultAvatar("ben")).join(" "),
     ]);
   });

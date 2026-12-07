@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { Avatar } from "@hf/shared";
+import { fromLegacyAvatar, isAvatar, type Avatar, type LegacyAvatar } from "@hf/shared";
 import { FakeClock } from "./clock";
 import { nextTableFor, openTable, sitAt } from "./lobby";
 import { RoomManager } from "./manager";
@@ -34,11 +34,21 @@ describe("a seat's identity", () => {
 
 describe("a seat's picture", () => {
   const ANA: Avatar = {
-    background: "rose",
+    faceShape: "heart",
     skin: "sand",
+    nose: "line",
     eyes: "wink",
+    eyeColor: "green",
+    brows: "arched",
+    glasses: "none",
     mouth: "grin",
-    top: "crown",
+    hair: "long",
+    hairColor: "auburn",
+    facialHair: "none",
+    headwear: "crown",
+    outfit: "sweater",
+    outfitColor: "wine",
+    background: "rose",
   };
 
   it("is shown to the whole table, and kept with the seat across a restart", async () => {
@@ -57,6 +67,29 @@ describe("a seat's picture", () => {
     const back = Room.restore(stored!, { clock: new FakeClock(), newToken: () => "t" });
     if (!back.ok) throw new Error(back.error);
     expect(back.value.info().players.map((p) => p.avatar)).toEqual([ANA, undefined]);
+  });
+
+  it("kept in the first version's five parts, comes back in today's", async () => {
+    const store = new InMemoryRoomStore();
+    const manager = new RoomManager({ clock: new FakeClock(), store });
+    const opened = openTable(manager, "Ana", undefined, { avatar: ANA });
+    if (!opened.ok) throw new Error(opened.error);
+    const [stored] = await store.loadOpen();
+    const legacy: LegacyAvatar = {
+      background: "teal",
+      skin: "cocoa",
+      eyes: "shades",
+      mouth: "beard",
+      top: "cap",
+    };
+    const old = {
+      ...stored!,
+      room: { ...stored!.room, players: [{ ...stored!.room.players[0]!, avatar: legacy }] },
+    };
+    const back = Room.restore(old, { clock: new FakeClock(), newToken: () => "t" });
+    if (!back.ok) throw new Error(back.error);
+    expect(back.value.info().players[0]!.avatar).toEqual(fromLegacyAvatar(legacy));
+    expect(isAvatar(back.value.info().players[0]!.avatar)).toBe(true);
   });
 
   it("goes with the player to the next game's table", () => {

@@ -8,7 +8,7 @@
 // home screen needs without replaying anything.
 
 import type { Ack } from "./protocol";
-import type { Avatar } from "./avatar";
+import type { StoredAvatar } from "./avatar";
 import type { BotLevel } from "./bots";
 import { AWARDS, awards } from "./awards";
 import { presetOf, type RulesPreset } from "./rules";
@@ -20,7 +20,8 @@ import type { UserCredentials } from "./identity";
 export interface MatchSeat {
   readonly seat: number;
   readonly name: string;
-  readonly avatar?: Avatar;
+  /** As kept: a record from before the parts grew holds the first five. */
+  readonly avatar?: StoredAvatar;
   /** The identity that sat here, when their browser proved one. Never sent to other players. */
   readonly userId?: string;
   /** A computer player: shown in the match, never given stats. */
@@ -106,7 +107,7 @@ export interface MatchListing {
   readonly players: readonly {
     readonly seat: number;
     readonly name: string;
-    readonly avatar?: Avatar;
+    readonly avatar?: StoredAvatar;
     readonly bot?: true;
     readonly botLevel?: BotLevel;
     readonly total: number;

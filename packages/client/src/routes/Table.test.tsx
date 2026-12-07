@@ -252,7 +252,7 @@ describe("your own cards", () => {
 
   it("draws the picture the player chose, not the one from their name", () => {
     const drawn = defaultAvatar("ana");
-    const avatar = { ...drawn, top: drawn.top === "bun" ? "cap" : "bun" } as const;
+    const avatar = { ...drawn, headwear: drawn.headwear === "crown" ? "cap" : "crown" } as const;
     mount(
       fakeSocket().socket,
       update({
@@ -3674,12 +3674,23 @@ describe("the Marva Rule", () => {
 
 /** A face ben chose, so his is told apart from one drawn from his name. */
 const BEN = {
-  background: "teal",
+  faceShape: "square",
   skin: "cocoa",
-  eyes: "shades",
-  mouth: "beard",
-  top: "cap",
+  nose: "button",
+  eyes: "open",
+  eyeColor: "brown",
+  brows: "thick",
+  glasses: "shades",
+  mouth: "smile",
+  hair: "crop",
+  hairColor: "black",
+  facialHair: "beard",
+  headwear: "cap",
+  outfit: "hoodie",
+  outfitColor: "navy",
+  background: "teal",
 } as const;
+const BEN_FACE = Object.values(BEN).join(" ");
 
 describe("pictures at the table", () => {
   const faceIn = (el: Element): string | null =>
@@ -3699,10 +3710,10 @@ describe("pictures at the table", () => {
       }),
     );
     const seat = screen.getByLabelText(/^ben, /);
-    expect(faceIn(seat)).toBe("teal cocoa shades beard cap");
+    expect(faceIn(seat)).toBe(BEN_FACE);
     act(() => useSession.getState().applyReaction({ seq: 1, seat: 1, id: "nice" }));
     const bubble = within(seat).getByRole("status", { name: "ben: Nice!" });
-    expect(faceIn(bubble)).toBe("teal cocoa shades beard cap");
+    expect(faceIn(bubble)).toBe(BEN_FACE);
     // My own reaction, by my hand, carries the face my name gives me.
     act(() => useSession.getState().applyReaction({ seq: 2, seat: 0, id: "oops" }));
     expect(faceIn(screen.getByRole("status", { name: "ana: Oops" }))).toBe(
@@ -3738,7 +3749,7 @@ describe("pictures at the table", () => {
       }),
     );
     const chip = screen.getByRole("button", { name: /^ben/ });
-    expect(faceIn(chip)).toBe("teal cocoa shades beard cap");
+    expect(faceIn(chip)).toBe(BEN_FACE);
   });
 });
 
@@ -3794,7 +3805,7 @@ describe("quick reactions", () => {
     expect(screen.queryByRole("status", { name: "ben: Hurry up!" })).toBeNull();
   });
 
-  it("offers the eight emotes, drawn on my own face, with the phrases beside them", () => {
+  it("offers the twelve emotes, drawn on my own face, with the phrases beside them", () => {
     const { socket, sent } = fakeSocket();
     mount(socket);
     fireEvent.click(screen.getByRole("button", { name: "React" }));
@@ -3811,8 +3822,12 @@ describe("quick reactions", () => {
       "Thumbs up",
       "Wow",
       "Cheering",
-      "Oops",
+      "Chattering",
       "Smug",
+      "Kiss",
+      "Nose pick",
+      "Shrug",
+      "Yell",
     ]);
     // Each is the viewer's own face (ana's, drawn from her name), with no emoji.
     for (const button of within(emotes).getAllByRole("button")) {
@@ -3820,6 +3835,10 @@ describe("quick reactions", () => {
         Object.values(defaultAvatar("ana")).join(" "),
       );
       expect(button.textContent).toBe("");
+      // Still pictures: nothing in the picker moves.
+      const face = button.querySelector("svg[data-emote]")!;
+      expect(face.hasAttribute("data-still")).toBe(true);
+      expect(face.querySelector("[class*='emote-m'], [class*='emote-p']")).toBeNull();
     }
     const phrases = within(picker).getByRole("group", { name: "Phrases" });
     expect(names(phrases)).toEqual([
@@ -3841,8 +3860,28 @@ describe("quick reactions", () => {
     // What the picker no longer offers is still a reaction, but not in it.
     expect(within(picker).queryByRole("button", { name: "Good luck" })).toBeNull();
     expect(within(picker).queryByRole("button", { name: "On fire" })).toBeNull();
-    fireEvent.click(within(emotes).getByRole("button", { name: "Oops" }));
+    fireEvent.click(within(emotes).getByRole("button", { name: "Chattering" }));
     expect(sent).toContainEqual({ event: "react", args: [{ id: "grimace" }] });
+  });
+
+  it("sends a new emote picked from the picker, and plays it on my own face when it comes back", () => {
+    vi.useFakeTimers();
+    const { socket, sent } = fakeSocket();
+    mount(socket);
+    fireEvent.click(screen.getByRole("button", { name: "React" }));
+    const emotes = within(screen.getByRole("group", { name: "Reactions" })).getByRole("group", {
+      name: "Emotes",
+    });
+    fireEvent.click(within(emotes).getByRole("button", { name: "Yell" }));
+    expect(sent).toContainEqual({ event: "react", args: [{ id: "yell" }] });
+    heard(1, 0, "yell");
+    const drawn = document.body.querySelector('svg[data-emote="yell"]:not([data-still])')!;
+    expect(drawn.getAttribute("data-avatar")).toBe(Object.values(defaultAvatar("ana")).join(" "));
+    // The face swells and shakes, and both hands claw.
+    expect(drawn.querySelector(".emote-m.emote-m-yell")).not.toBeNull();
+    expect(drawn.querySelectorAll(".emote-p-yellgrasp")).toHaveLength(2);
+    act(() => vi.advanceTimersByTime(EMOTE_SHOW_MS));
+    expect(document.body.querySelector('svg[data-emote="yell"]:not([data-still])')).toBeNull();
   });
 
   it('offers "I hate you!" among the phrases, on the id it always had', () => {
@@ -3878,7 +3917,7 @@ describe("quick reactions", () => {
     // ...and drawn over the page, so the seat cannot clip it: ben's face, laughing.
     const drawn = document.body.querySelector('svg[data-emote="laugh"]')!;
     expect(seat.contains(drawn)).toBe(false);
-    expect(drawn.getAttribute("data-avatar")).toBe("teal cocoa shades beard cap");
+    expect(drawn.getAttribute("data-avatar")).toBe(BEN_FACE);
     expect(drawn.closest(".emote-pop")!.getAttribute("style")).toContain("--emote-ms: 3000ms");
     // Three seconds: a big face covers what is under it. Pinned as a literal.
     expect(EMOTE_SHOW_MS).toBe(3_000);

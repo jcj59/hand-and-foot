@@ -703,10 +703,20 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   the outcome is the same) and the decoy hash for an unknown username (timing only). Three died
   only after tests were added, one a real gap: **registering must not replace the device list**
   (it would sign out every other device on each sit-down).
-- **Avatars (roadmap item 4b).** `@hf/shared/avatar.ts`: `AVATAR_PARTS` (background, skin, eyes,
-  mouth, top; **only ever add** ids — the whole table is pinned in `avatar.test.ts`),
-  `isAvatar` (exactly the five known parts, nothing else, not an array), `parseAvatar` (copies part
-  by part, null otherwise), `defaultAvatar(seed)` (FNV-1a + per-part mix of a name). Create/join
+- **Avatars (roadmap item 4b; fifteen parts since the avatar sheet, December 2026).**
+  `@hf/shared/avatar.ts`: `AVATAR_PARTS` (faceShape, skin, nose, eyes, eyeColor, brows, glasses,
+  mouth, hair, hairColor, facialHair, headwear, outfit, outfitColor, background, in the sheet's
+  order; **only ever add** ids, the whole table is pinned in `avatar.test.ts`), `isAvatar`
+  (exactly the fifteen known parts, nothing else, not an array), `parseAvatar` (copies part by
+  part, **or upgrades a first-version picture**, null otherwise), `defaultAvatar(seed)` (FNV-1a +
+  per-part mix of a name; the first five picks are made exactly as before, then the new parts).
+  **The first version's five parts stay readable:** `LEGACY_AVATAR_PARTS` (background, skin, eyes,
+  mouth, top; frozen), `LegacyAvatar`, `StoredAvatar = Avatar | LegacyAvatar` (what seat and match
+  records hold: nothing stored is rewritten), `fromLegacyAvatar` (old glasses/shades eyes become
+  the `glasses` part, moustache/beard mouths `facialHair`, a hat `headwear` over cropped hair, the
+  mohawk pink, shirt colored after the old background) and `currentAvatar(stored)`, called by
+  `Room.restore`, `faceOf`, `AvatarFace` and `EmoteFace`. Every avatar made here lists its parts in
+  `AVATAR_PARTS` order (`data-avatar` strings rely on it). Create/join
   bodies may carry `avatar`; both hosts `parseAvatar` it and an invalid one seats the player
   without, never refuses. The server threads `SeatProfile {userId?, avatar?}` through
   `Room.join` / `RoomManager.join` / `openTable` / `sitAt` / the Worker's `open`/`sit`/`sitNext`
@@ -714,14 +724,16 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   seat (players JSON column — no migration), travel to the next game, and **are** in
   `RoomPlayerInfo` (public; absent rather than undefined when none). Client: `profile/avatarStore.ts`
   (`hf.avatar` per device, `faceOf(player)` = chosen or `defaultAvatar(name)`; named apart from
-  `Avatar.tsx` because the two differ only by case), `profile/Avatar.tsx` (`AvatarFace`, SVG, a
-  `useId` clip per face, `data-avatar` lists the part ids for tests; since 2026-11-25 a head and
-  shoulders on a rounded-square tile, `TILE_RADIUS` 11 of 40, the face parts drawn in their
-  original box shrunk by `FACE`, so part ids and stored avatars are unchanged; `EmoteFace` uses the
-  same `Tile`/`Bust`/`Head`, and anything ringing a face is a rounded square to match; the
-  favicon and PWA icons are the shell charcoal with a green back card), `profile/AvatarEditor.tsx` on
-  Home (preview, "Change picture" opens a row per part drawn as whole faces, Shuffle, "Use the one
-  from my name"). Shown in the lobby, seat boxes, phone strip chips, and reaction bubbles (own
+  `Avatar.tsx` because the two differ only by case), `profile/Avatar.tsx` (`AvatarFace`, SVG,
+  `useId` ids per face, `data-avatar` lists the part ids for tests), drawn by
+  `profile/avatarArt.ts`, a port of the approved "Soft Avatar Sheet" artifact (the soft style
+  only): pure functions building an `SvgNode` tree (`profile/svgNode.ts`: `el`, `grp`, `Bld`,
+  `n` rounding as the sheet's `+v.toFixed(2)`, `toMarkup`, `renderSvg` to React), a head and
+  shoulders on a 100-unit tile, `TILE_RADIUS` 26, the sheet's color tables, lighting and shadow
+  defs; anything ringing a face is a rounded square to match; the favicon and PWA icons are the
+  shell charcoal with a green back card. `profile/AvatarEditor.tsx` (preview, "Change picture"
+  opens the parts under four tabs, Face, Eyes, Hair, Style, as the sheet groups them, a row per
+  part drawn as whole faces, Shuffle, "Use the one from my name"). Shown in the lobby, seat boxes, phone strip chips, and reaction bubbles (own
   too). `withGrabbyName` sets `avatar: faceOf(p)` so the renamed holder keeps the face of their real
   name. **Per device, not on the identity** (like `hf.rules`): storing it on the identity needed a
   users migration and a transfer that carries it, which waits for accounts (item 15).
@@ -746,25 +758,37 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   (`hf.muteReactions`) and hides theirs and their blip sound, never your own. A watched table
   (`controls` null) has no picker. Emoji need a colour emoji font: real devices have one, headless
   Chromium does not (see `scripts/pr-media/README.md`, `EMOJI_FONT`).
-  **Emotes and the picker (2026-11, Clash-style).** The picker offers `PICKER_EMOTES` (8: laugh,
-  cry, angry, thumbs-up, wow, party, grimace, cool, labels Laughing ... Smug) and `PICKER_PHRASES`
-  (14, the user's order), both in `protocol.ts` and pinned in `protocol.test.ts` with the whole
-  `REACTIONS` id list (34 ids; cap 40). Old ids stay valid and are still drawn (an emoji bubble or
+  **Emotes and the picker (2026-11, Clash-style; redrawn from the avatar sheet, 2026-12).** The
+  picker offers `PICKER_EMOTES` (12: laugh, cry, angry, thumbs-up, wow, party, grimace, cool,
+  kiss, pick, shrug, yell, labels as the sheet: Laughing ... Smug, Kiss, Nose pick, Shrug, Yell;
+  grimace is "Chattering") and `PICKER_PHRASES` (14, the user's order), both in `protocol.ts` and
+  pinned in `protocol.test.ts` with the whole `REACTIONS` id list (38 ids; cap 40). Old ids stay valid and are still drawn (an emoji bubble or
   a phrase) when an older page sends them. New phrase ids: `good-game`, `thanks`, `hewf`,
   `wow-phrase`, `bruh`, `marva`, `you-stink`, `crud`; `i-hate-you` kept its id, text now "I hate
   you!". An emote is the sender's own avatar with an expression: `table/emotes.ts` (pure: `EMOTES`,
-  `isEmote`, `emoteLook(avatar, id, still)` keeps their shades/glasses unless the emote brings
-  sunglasses, and a moustache/beard), `table/EmoteFace.tsx` (SVG over `Avatar.tsx`'s exported
-  parts; `AVATAR_PARTS` untouched; `data-still` stills the picker's pictures), CSS `.emote-*` in
-  `index.css` (reduced motion: no animation, static expression). `ReactionBubble` takes `at`
+  the sheet's eyes, mouth, extras, motion and brow/jaw overrides per emote, `isEmote`,
+  `emoteFace` takes glasses off only for the emote that brings sunglasses), `table/emoteArt.ts`
+  (the sheet's hands, props, confetti and composition, `EMOTE_VIEW_BOX` "-16 -24 132 130"),
+  `table/EmoteFace.tsx` (`data-still` draws it with no motion classes: the picker's pictures).
+  CSS in `index.css`: the sheet's keyframes and timings under an `emote-` prefix (`.emote-m` and
+  `.emote-m-<motion>` move the whole face about 50px 55px, `.emote-p` and `.emote-p-<part>` move
+  a part about its own box), so Tailwind's `bounce` and `p-*` never collide. Reduced motion stops
+  `.emote-m` and `.emote-p` exactly as the sheet does (the tears' dash flow, `.emote-p-stream`,
+  keeps running there too). **Fidelity is checked against the artifact itself**, not by eye: the
+  PR that ported it bundled `AvatarFace`/`EmoteFace` and loaded them beside the artifact's own
+  `svgFor`/`emoteSvg` in one Chromium page, compared canonical markup (ids renumbered, empty
+  groups unwrapped, the class prefix stripped) for every part option and every emote on five faces,
+  then pixel frames paused at fixed times with the Web Animations API. A gotcha found doing it: the
+  sheet's general `.p` rule comes after `.p-horn`, so the approved horn unrolls from its middle. `ReactionBubble` takes `at`
   (`box`/`chip`/`hand`, replacing `inset`); an emote renders a marker span with the status in the
   seat and the face portalled to `body` (`fixed`, placed every frame from the marker, hidden while
   the marker is scrolled out of a clipping ancestor), so neither a chip nor a short seat box clips
   it. `EMOTE_SHOW_MS` 3000 (pinned, `--emote-ms`), phrases keep `REACTION_SHOW_MS`; `shownFor(id)`.
   Sound: `reactionSound(id, own, now, playing)` in `sounds.ts` is the one decision (emote: its
-  recording `emote-<id>`, own too; at most `EMOTE_SOUNDS_AT_ONCE` 2 overlapping for
+  recording `EMOTE_RECORDING[id]`, own too; kiss, pick, shrug and yell borrow cool's chime,
+  thumbs-up's pop, grimace's whistle and angry's growl; at most `EMOTE_SOUNDS_AT_ONCE` 2 overlapping for
   `EMOTE_SOUND_MS` 1800 each; another player's phrase or old emoji: the blip; own phrase or unknown
-  id: none). Recordings `public/sounds/emote-*.mp3` (Mixkit, attribution in `LICENSE.txt`), loaded
+  id: none). Recordings `public/sounds/emote-*.mp3` for the first eight (Mixkit, attribution in `LICENSE.txt`), loaded
   with the card sounds, the blip standing in until loaded, gain `EMOTE_GAIN`. Harness: `EMOTE=<id>`
   with mode `react` (Cyrus and the viewer), `REDUCED_MOTION=1`.
 - **Chat at the table, server half (change list item 5, PR 12a).** Shared: `CHAT_MAX_LENGTH` 200

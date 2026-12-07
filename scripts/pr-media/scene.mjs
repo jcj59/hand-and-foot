@@ -850,6 +850,12 @@ const run = async () => {
     await page.goto(`${base}/${process.env.WATCHING ? "watch" : "room"}/HFDEMO`);
   else await page.goto(base);
   await page.waitForTimeout(800);
+  // `EDITOR=<tab>` (Face, Eyes, Hair or Style): Profile's parts editor open at that tab.
+  if (action === "profile" && process.env.EDITOR) {
+    await page.getByRole("button", { name: "Choose each part" }).click();
+    await page.getByRole("radio", { name: process.env.EDITOR }).click({ force: true });
+    await page.waitForTimeout(200);
+  }
   if (action === "history" && process.env.FILTERS)
     await page.getByRole("group", { name: "Filter games" }).scrollIntoViewIfNeeded();
   if (action === "history" && process.env.MORE)

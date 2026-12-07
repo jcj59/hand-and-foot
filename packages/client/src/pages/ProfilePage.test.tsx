@@ -402,7 +402,7 @@ describe("the card, awards and sounds", () => {
     expect(JSON.parse(window.localStorage.getItem(AVATAR_KEY)!).background).toBe("lime");
     expect(screen.getByRole("radio", { name: "lime" })).toHaveAttribute("aria-checked", "true");
     fireEvent.click(screen.getByRole("button", { name: "Choose each part" }));
-    expect(screen.getByRole("group", { name: "Eyes" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Face shape" })).toBeInTheDocument();
   });
 
   it("turns the table's sounds off and on", () => {

@@ -3,7 +3,7 @@
  * and the order the games come in. Pure, and run over the recent games the server
  * already sent, so filtering never asks the server again.
  */
-import type { Avatar, MatchListing } from "@hf/shared";
+import type { MatchListing, StoredAvatar } from "@hf/shared";
 import { mine, resultOf } from "./describe";
 
 export type PlaceFilter = "all" | "won" | "second" | "third" | "unfinished";
@@ -59,7 +59,7 @@ export function people(match: MatchListing): MatchListing["players"] {
 
 export interface Companion {
   readonly name: string;
-  readonly avatar?: Avatar;
+  readonly avatar?: StoredAvatar;
 }
 
 /**
@@ -68,7 +68,7 @@ export interface Companion {
  * person is told apart by name, the only thing a listing says about them.
  */
 export function companions(recent: readonly MatchListing[], limit: number): Companion[] {
-  const seen = new Map<string, { count: number; latest: number; avatar?: Avatar }>();
+  const seen = new Map<string, { count: number; latest: number; avatar?: StoredAvatar }>();
   for (const match of recent) {
     for (const p of people(match)) {
       const known = seen.get(p.name);

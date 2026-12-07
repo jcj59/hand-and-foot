@@ -1,8 +1,9 @@
 /**
- * Choosing a picture, on the home screen: the face as it will be seen, and, folded
- * away until wanted, a row of choices for each part — each choice drawn as the
- * whole face with that one part changed, so a player picks by looking rather than
- * by reading names. Until they choose, the face is the one their name gives them.
+ * Choosing a picture: the face as it will be seen, and, folded away until wanted,
+ * the parts under four tabs (Face, Eyes, Hair, Style), a row of choices for each
+ * part, each choice drawn as the whole face with that one part changed, so a
+ * player picks by looking rather than by reading names. Until they choose, the
+ * face is the one their name gives them.
  */
 import { useState } from "react";
 import {
@@ -12,15 +13,38 @@ import {
   type Avatar,
   type AvatarPart,
 } from "@hf/shared";
+import { Segmented } from "../ui/Segmented";
 import { AvatarFace } from "./Avatar";
 
 const PART_LABEL: Record<AvatarPart, string> = {
-  background: "Background",
-  skin: "Face",
+  faceShape: "Face shape",
+  skin: "Skin",
+  nose: "Nose",
   eyes: "Eyes",
+  eyeColor: "Eye color",
+  brows: "Brows",
+  glasses: "Glasses",
   mouth: "Mouth",
-  top: "Hair or hat",
+  hair: "Hair",
+  hairColor: "Hair color",
+  facialHair: "Facial hair",
+  headwear: "Headwear",
+  outfit: "Outfit",
+  outfitColor: "Outfit color",
+  background: "Background",
 };
+
+/** The parts under each tab, as the avatar sheet groups them. */
+const TABS = [
+  ["Face", ["faceShape", "skin", "nose", "mouth"]],
+  ["Eyes", ["eyes", "eyeColor", "brows", "glasses"]],
+  ["Hair", ["hair", "hairColor", "facialHair"]],
+  ["Style", ["headwear", "outfit", "outfitColor", "background"]],
+] as const satisfies readonly (readonly [string, readonly AvatarPart[]])[];
+type Tab = (typeof TABS)[number][0];
+
+/** A choice's name where its id does not read well. */
+const NICE: Readonly<Record<string, string>> = { square: "soft square", sidebangs: "side bangs" };
 
 /** A random avatar, for "Shuffle". `random` is injectable so a test can know what it gets. */
 export function randomAvatar(random: () => number = Math.random): Avatar {
@@ -52,6 +76,7 @@ export function AvatarEditor({
   readonly open?: boolean;
 }): React.ReactElement {
   const [toggled, setOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("Face");
   const open = embedded || toggled;
   const face = avatar ?? defaultAvatar(name.trim());
   return (
@@ -87,8 +112,17 @@ export function AvatarEditor({
           )}
         </div>
       </div>
+      {open && (
+        <Segmented
+          label="Parts"
+          hideLabel
+          value={tab}
+          options={TABS.map(([t]) => ({ value: t, label: t }))}
+          onChange={setTab}
+        />
+      )}
       {open &&
-        AVATAR_PART_NAMES.map((part) => (
+        TABS.find(([t]) => t === tab)![1].map((part) => (
           <div
             key={part}
             role="group"
@@ -104,12 +138,12 @@ export function AvatarEditor({
                   <button
                     key={id}
                     type="button"
-                    aria-label={`${PART_LABEL[part]}: ${id}`}
+                    aria-label={`${PART_LABEL[part]}: ${NICE[id] ?? id}`}
                     aria-pressed={chosen}
                     onClick={() => onChange({ ...face, [part]: id })}
                     className={`shrink-0 rounded-xl p-0.5 ${chosen ? "ring-2 ring-amber-300" : "ring-1 ring-white/15"}`}
                   >
-                    <AvatarFace avatar={{ ...face, [part]: id }} size={36} />
+                    <AvatarFace avatar={{ ...face, [part]: id }} size={44} />
                   </button>
                 );
               })}

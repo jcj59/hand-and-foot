@@ -391,7 +391,7 @@ export const REACTIONS = [
   { id: "angry", text: "😤", label: "Angry" },
   { id: "party", text: "🎉", label: "Cheering" },
   { id: "pray", text: "🙏", label: "Please" },
-  { id: "grimace", text: "😬", label: "Oops" },
+  { id: "grimace", text: "😬", label: "Chattering" },
   { id: "cry", text: "😭", label: "Crying" },
   { id: "facepalm", text: "🤦", label: "Facepalm" },
   { id: "fingers-crossed", text: "🤞", label: "Fingers crossed" },
@@ -419,6 +419,11 @@ export const REACTIONS = [
   { id: "marva", text: "Marva!", label: "Marva!" },
   { id: "you-stink", text: "You stink!", label: "You stink!" },
   { id: "crud", text: "Crud", label: "Crud" },
+  // The emotes of the avatar sheet (2026-12).
+  { id: "kiss", text: "😘", label: "Kiss" },
+  { id: "pick", text: "👃", label: "Nose pick" },
+  { id: "shrug", text: "🤷", label: "Shrug" },
+  { id: "yell", text: "😡", label: "Yell" },
 ] as const;
 
 export type ReactionId = (typeof REACTIONS)[number]["id"];
@@ -438,6 +443,10 @@ export const PICKER_EMOTES = [
   "party",
   "grimace",
   "cool",
+  "kiss",
+  "pick",
+  "shrug",
+  "yell",
 ] as const satisfies readonly ReactionId[];
 
 /** The phrases the picker offers, in its order. */

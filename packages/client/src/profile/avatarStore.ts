@@ -7,7 +7,13 @@
  * every screen draws them from their name instead (`faceOf`), so they still look
  * the same everywhere.
  */
-import { defaultAvatar, parseAvatar, type Avatar, type RoomPlayerInfo } from "@hf/shared";
+import {
+  currentAvatar,
+  defaultAvatar,
+  parseAvatar,
+  type Avatar,
+  type StoredAvatar,
+} from "@hf/shared";
 import { noteProfileChanged } from "../identity";
 
 export const AVATAR_KEY = "hf.avatar";
@@ -33,7 +39,10 @@ export function saveAvatar(avatar: Avatar | null): void {
   noteProfileChanged();
 }
 
-/** The face to draw for a seat: the one they chose, or the one their name gives them. */
-export function faceOf(player: Pick<RoomPlayerInfo, "name" | "avatar">): Avatar {
-  return player.avatar ?? defaultAvatar(player.name);
+/**
+ * The face to draw for a seat: the one they chose (in today's parts, if a record
+ * kept it in the first version's), or the one their name gives them.
+ */
+export function faceOf(player: { readonly name: string; readonly avatar?: StoredAvatar }): Avatar {
+  return player.avatar ? currentAvatar(player.avatar) : defaultAvatar(player.name);
 }

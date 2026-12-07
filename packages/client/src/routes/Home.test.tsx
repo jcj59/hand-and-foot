@@ -218,9 +218,10 @@ describe("opening a table", () => {
 
     // On the card: the parts, one by one.
     fireEvent.click(within(newStep("card")).getByRole("button", { name: "Choose each part" }));
-    fireEvent.click(screen.getByRole("button", { name: "Hair or hat: crown" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Style" }));
+    fireEvent.click(screen.getByRole("button", { name: "Headwear: crown" }));
     const chosen = JSON.parse(window.localStorage.getItem(AVATAR_KEY)!);
-    expect(chosen.top).toBe("crown");
+    expect(chosen.headwear).toBe("crown");
     fireEvent.click(createButton());
     await waitFor(() => expect(sent).toHaveLength(2));
     expect((sent[1]!.args[0] as { avatar: unknown }).avatar).toEqual(chosen);
