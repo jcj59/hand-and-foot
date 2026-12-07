@@ -482,8 +482,8 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   by (Node `RoomManager.sweep`, the Durable Object's alarm via the `TableHooks.changed` hook):
   paused → `PAUSED_TABLE_MS` (30 min) after `pausedSince`; saved for later (family only, while
   paused) → `SAVED_TABLE_MS` (7 days); else abandoned → `abandonedMs` after the last seat left. A
-  full lap of clock-played turns with no player move pauses the table itself (`idlePaused`, any
-  mode, anyone may resume). **Saved games:** `saveForLater` pauses an unpaused table itself (works
+  full lap of clock-played turns with no player move pauses the table itself (`idlePaused`,
+  anyone may resume). **Saved games:** `saveForLater` pauses an unpaused table itself (works
   mid-turn and between rounds; refused once the match is over) and clears next-round readiness;
   while saved, `leave` only disconnects (never `left`, so the seat gets reconnect grace on resume),
   `readyForNextRound` is refused, and only the host may resume — or anyone if the host is not
@@ -1036,9 +1036,9 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   opponent's meld could use, made no measurable difference, so neither is in.
 - **Rules editor (roadmap item 6).** `@hf/shared/rules.ts` now holds `EAST_COAST`/`WEST_COAST`
   (moved from `index.ts`, re-exported, so importers are unaffected; a value import of them from
-  `index.ts` would be a cycle), `PRESETS`, `RulesPreset`, `RoomOptions {preset?, mode?, rules?}`,
-  `RulesOverrides` (any subset of the rules; `scoring`/`timers` one value at a time; never `mode`
-  or `preset`), `RULE_LIMITS` (every range, **pinned whole as a literal** in `rules.test.ts`),
+  `index.ts` would be a cycle), `PRESETS`, `RulesPreset`, `RoomOptions {preset?, rules?}`,
+  `RulesOverrides` (any subset of the rules; `scoring`/`timers` one value at a time; never
+  `preset`), `RULE_LIMITS` (every range, **pinned whole as a literal** in `rules.test.ts`),
   `baseRules(preset)`, and **`resolveRules(options: unknown): Ack<RulesConfig>`** — the one
   check. It refuses rather than coerces: unknown option/rule/score/timer names (so `__proto__` and
   misspellings are refused, and only known keys are copied into the result), out-of-range or
@@ -1048,10 +1048,10 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   Worker's `POST /api/rooms` call `resolveRules` and answer a refusal before any table or code
   exists. `RulesConfig.preset?` records the starting preset (both presets carry it); records
   stored before it lack it, and `presetOf` falls back to the wild ratio. `changedRules(config)`
-  names what differs from `baseRules(presetOf(config), config.mode)` (`rounds`, `scoring.joker`),
+  names what differs from `baseRules(presetOf(config))` (`rounds`, `scoring.joker`),
   `rulesOverrides(config, base)` is the minimal partial. The config was already stored whole in
   the record (Postgres `config` jsonb, the Durable Object's KV), so **no migration** was needed.
-  Client: `rules/customRules.ts` (the choice as `{preset, mode, rules}`; `hf.rules` per device —
+  Client: `rules/customRules.ts` (the choice as `{preset, rules}`; `hf.rules` per device —
   moves to the identity later; a stored choice the server would refuse is dropped on load),
   `rules/ruleText.ts` (every rule in words, `was` = the preset's value when changed),
   `rules/RulesEditor.tsx` (folded "Change the rules" in Home's New table sheet; runs `resolveRules` per keystroke and
@@ -1094,7 +1094,7 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   overrides Chrome's `--force-prefers-reduced-motion`.
 
 - **Carrying on without a player (P3).** Engine: `removePlayer {seat}` (`removePlayer.ts`),
-  accepted only between rounds, at a `family` table, for a seat still in, and never below
+  accepted only between rounds, for a seat still in, and never below
   `MIN_PLAYERS`; it appends `{seat, afterRound}` to `GameState.departed` and changes nothing else
   (the leaver is scored for that round when `nextRound` scores it). **Seats keep their numbers**
   (decision and trade-off in DESIGN.md "Carrying on without a player"): `seats.ts` has
@@ -1271,7 +1271,7 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   both flows (Take a seat / Open table): the avatar's background part as the colour swatches,
   Shuffle, the name, and "Choose each part" for the full `AvatarEditor` so no existing choice is
   lost; a device with `hf.account` starts on the finished card ("Sit down as <name>", "Not you?
-  Switch account" links to Profile). `NewTableSheet` has the table preview, Variant, Mode, a
+  Switch account" links to Profile). `NewTableSheet` has the table preview, Variant, a
   rounds stepper (the editor's `withRounds`, so minimums follow the count), the existing
   `RulesEditor` on a sub-view with a "N changed" chip, and computer players: chips with a name
   (16 max) and Easy/Standard/Hard editor, "Suggest a name" from `BOT_NAME_IDEAS`. After
@@ -1400,7 +1400,7 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   is 28/29 killed (one needed the "no discard on offer" test) with 1 equivalent: dropping
   `view.isDown` from `layOffs`, since a player not down holds no melds; kept, as on `layOffTo`.
   **Practice (redesign 4):** `home/PracticeSheet.tsx`, also at `/practice` (closing goes home).
-  New table without Mode (always family) and without empty seats: a computer stepper
+  New table without empty seats: a computer stepper
   (`PRACTICE_BOTS` 1 to 7) and a chip per computer opening `BotEditor` (no Remove: the stepper
   takes the last away). "Deal me in" sends `createRoom`, `addBot` per computer and `startGame`,
   then goes to the table; a computer that cannot sit down stops there without dealing, and it or
