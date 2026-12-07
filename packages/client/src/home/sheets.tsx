@@ -300,10 +300,9 @@ export function JoinSheet({
 }
 
 const PRESET_WORDS = { "east-coast": "East Coast", "west-coast": "West Coast" } as const;
-const MODE_WORDS = { family: "Family", competitive: "Competitive" } as const;
 
 /**
- * Opening a table: its variant, mode and rounds, the house rules folded behind a
+ * Opening a table: its variant and rounds, the house rules folded behind a
  * row of their own, and computer players (each with a name and a level), then
  * your player card.
  */
@@ -330,11 +329,11 @@ export function NewTableSheet({
 }): React.ReactElement {
   const phone = usePhone();
   const [step, setStep] = useState<"rules" | "house" | "card">("rules");
-  const { preset, mode } = choice;
+  const { preset } = choice;
   // The server's own check, asked as the rules are edited; the server asks again.
   const checked = resolveRules(choice);
   const changes = Object.keys(choice.rules).length;
-  const summary = `${PRESET_WORDS[preset]} · ${MODE_WORDS[mode]}`;
+  const summary = PRESET_WORDS[preset];
   const draft = draftRules(choice);
 
   if (step === "card") {
@@ -368,15 +367,6 @@ export function NewTableSheet({
   const settings = (
     <div className="flex flex-col gap-5">
       <VariantPicker choice={choice} onChoice={onChoice} />
-      <Segmented
-        label="Mode"
-        value={mode}
-        onChange={(m) => onChoice(rebased(choice, preset, m))}
-        options={[
-          { value: "family", label: "Family", detail: "Pause any time" },
-          { value: "competitive", label: "Competitive", detail: "Strict turn clock" },
-        ]}
-      />
       <RoundsRow choice={choice} onChoice={onChoice} />
       <HouseRulesRow changes={changes} onOpen={() => setStep("house")} />
       <RulesRefused choice={choice} />
@@ -454,7 +444,7 @@ export function HouseRulesStep({
       {changes > 0 && (
         <button
           type="button"
-          onClick={() => onChoice({ ...DEFAULT_CHOICE, preset: choice.preset, mode: choice.mode })}
+          onClick={() => onChoice({ ...DEFAULT_CHOICE, preset: choice.preset })}
           className="self-start text-xs text-muted underline"
         >
           Back to the preset&rsquo;s rules
@@ -477,7 +467,7 @@ export function VariantPicker({
     <Segmented
       label="Variant"
       value={choice.preset}
-      onChange={(p) => onChoice(rebased(choice, p, choice.mode))}
+      onChange={(p) => onChoice(rebased(choice, p))}
       options={[
         { value: "east-coast", label: "East Coast", detail: "Naturals beat wilds" },
         { value: "west-coast", label: "West Coast", detail: "Wilds can match" },
@@ -514,7 +504,7 @@ export function RoundsRow({
         min={RULE_LIMITS.rounds.min}
         max={RULE_LIMITS.rounds.max}
         onChange={(n) =>
-          onChoice(withDraft(choice, withRounds(draft, baseRules(choice.preset, choice.mode), n)))
+          onChoice(withDraft(choice, withRounds(draft, baseRules(choice.preset), n)))
         }
       />
     </div>

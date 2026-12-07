@@ -129,10 +129,13 @@ describe("sitting down", () => {
   it("opens a table over HTTP, then holds its socket and presents the seat there", async () => {
     const fetchImpl = fakeFetch({ ok: true, data: seat });
     const socket = make(fetchImpl);
-    const created = emit(socket, "createRoom", { name: "ana", options: { mode: "family" } });
+    const created = emit(socket, "createRoom", { name: "ana", options: { preset: "east-coast" } });
     await settle();
     expect(fetchImpl.calls).toEqual([
-      { url: "http://game.example/api/rooms", body: { name: "ana", options: { mode: "family" } } },
+      {
+        url: "http://game.example/api/rooms",
+        body: { name: "ana", options: { preset: "east-coast" } },
+      },
     ]);
     const ws = FakeSocket.all[0]!;
     expect(ws.url).toBe("ws://game.example/api/rooms/ABC234/socket");

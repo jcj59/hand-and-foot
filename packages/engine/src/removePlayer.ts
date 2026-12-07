@@ -7,9 +7,8 @@ import { isSeated, seatedCount } from "./seats";
  * Take a player out of the match between rounds, so the rest carry on without them.
  *
  * Only between rounds: mid-round their cards are in play, and taking them out
- * would change a round everyone else is halfway through. Only at a family table,
- * since a competitive match's result should not depend on who stayed. And never
- * below the fewest players a game needs.
+ * would change a round everyone else is halfway through. And never below the
+ * fewest players a game needs.
  *
  * Nothing about the finished round changes. The departing player is scored for it
  * like everyone else when the next round is dealt — their cards are still where
@@ -21,9 +20,6 @@ import { isSeated, seatedCount } from "./seats";
 export function applyRemovePlayer(state: GameState, seat: number): ApplyResult {
   if (!state.roundEnded) return fail("a player can only leave between rounds");
   if (isMatchOver(state)) return fail("the match is over");
-  if (state.config.mode !== "family") {
-    return fail("only a family game can carry on without a player");
-  }
   if (!Number.isInteger(seat) || seat < 0 || seat >= state.players.length) {
     return fail("there is no such player");
   }

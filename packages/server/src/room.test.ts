@@ -279,8 +279,8 @@ describe("pausing", () => {
   });
 
   it("lets the player on the clock pause their own turn", () => {
-    // Deliberate: unrestricted pause in family mode, which makes the turn cap
-    // soft here and hard in competitive play where pausing is off.
+    // Deliberate: unrestricted pause, which makes the turn cap soft
+    // wherever pausing is on.
     const room = newRoom();
     seated(room, ["ana", "ben"]);
     room.start(0);
@@ -308,8 +308,8 @@ describe("pausing", () => {
     expect(room.setPaused(0, false).ok).toBe(false);
   });
 
-  it("refuses to pause at all in competitive mode", () => {
-    const room = newRoom({ ...EAST_COAST, mode: "competitive", pauseEnabled: false });
+  it("refuses to pause at all where pausing is turned off", () => {
+    const room = newRoom({ ...EAST_COAST, pauseEnabled: false });
     seated(room, ["ana", "ben"]);
     const refused = room.setPaused(0, true);
     expect(refused.ok).toBe(false);

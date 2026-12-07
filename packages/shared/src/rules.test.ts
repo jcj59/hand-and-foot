@@ -24,7 +24,7 @@ function refusal(options: unknown): string {
   return result.error;
 }
 
-describe("resolveRules: presets and modes", () => {
+describe("resolveRules: presets", () => {
   it("gives the East Coast family game when nothing is chosen", () => {
     expect(accepted(undefined)).toEqual(EAST_COAST);
     expect(accepted(null)).toEqual(EAST_COAST);
@@ -36,22 +36,14 @@ describe("resolveRules: presets and modes", () => {
     expect(accepted({ preset: "east-coast" })).toEqual(EAST_COAST);
   });
 
-  it("turns pausing off with the competitive mode, and on with family", () => {
-    const competitive = accepted({ mode: "competitive" });
-    expect(competitive.mode).toBe("competitive");
-    expect(competitive.pauseEnabled).toBe(false);
-    const family = accepted({ preset: "west-coast", mode: "family" });
-    expect(family.mode).toBe("family");
-    expect(family.pauseEnabled).toBe(true);
-    expect(family.wildRatio).toBe("naturals-equal-wilds");
-  });
-
-  it("refuses a variant or mode it does not know, rather than guessing", () => {
+  it("refuses a variant it does not know, rather than guessing", () => {
     expect(refusal({ preset: "north-pole" })).toBe("the variant must be East Coast or West Coast");
     expect(refusal({ preset: "toString" })).toBe("the variant must be East Coast or West Coast");
     expect(refusal({ preset: null })).toBe("the variant must be East Coast or West Coast");
-    expect(refusal({ mode: "whatever" })).toBe("the mode must be family or competitive");
-    expect(refusal({ mode: null })).toBe("the mode must be family or competitive");
+  });
+
+  it("ignores a mode from a page opened before there was only one", () => {
+    expect(accepted({ mode: "competitive" })).toEqual(EAST_COAST);
   });
 
   it("refuses options that are not an object, and options it does not know", () => {
@@ -351,11 +343,8 @@ describe("resolveRules: rules that do not make a game together", () => {
     expect(accepted({ rules: { timers: { baseMs: 180_000 } } }).timers.capMs).toBe(180_000);
   });
 
-  it("will not pause a competitive table", () => {
-    expect(refusal({ mode: "competitive", rules: { pauseEnabled: true } })).toBe(
-      "a competitive table cannot be paused; choose the family mode to allow pausing",
-    );
-    expect(accepted({ mode: "family", rules: { pauseEnabled: false } }).pauseEnabled).toBe(false);
+  it("lets a table turn pausing off", () => {
+    expect(accepted({ rules: { pauseEnabled: false } }).pauseEnabled).toBe(false);
   });
 });
 
@@ -363,13 +352,12 @@ describe("rulesOverrides and changedRules", () => {
   it("are empty for a preset as it comes", () => {
     expect(rulesOverrides(EAST_COAST, EAST_COAST)).toEqual({});
     expect(changedRules(WEST_COAST).size).toBe(0);
-    expect(changedRules(baseRules("west-coast", "competitive")).size).toBe(0);
+    expect(changedRules(baseRules("west-coast")).size).toBe(0);
   });
 
   it("name exactly what changed, and resolve back to the same rules", () => {
     const options = {
       preset: "west-coast" as const,
-      mode: "competitive" as const,
       rules: {
         rounds: 3,
         layDownMinimums: [50, 90, 120],
@@ -379,7 +367,7 @@ describe("rulesOverrides and changedRules", () => {
       },
     };
     const config = accepted(options);
-    const base = baseRules("west-coast", "competitive");
+    const base = baseRules("west-coast");
     expect(rulesOverrides(config, base)).toEqual(options.rules);
     expect(accepted({ ...options, rules: rulesOverrides(config, base) })).toEqual(config);
     expect([...changedRules(config)].sort()).toEqual([

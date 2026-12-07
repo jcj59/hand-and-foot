@@ -1038,11 +1038,11 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   `index.ts` would be a cycle), `PRESETS`, `RulesPreset`, `RoomOptions {preset?, mode?, rules?}`,
   `RulesOverrides` (any subset of the rules; `scoring`/`timers` one value at a time; never `mode`
   or `preset`), `RULE_LIMITS` (every range, **pinned whole as a literal** in `rules.test.ts`),
-  `baseRules(preset, mode)`, and **`resolveRules(options: unknown): Ack<RulesConfig>`** — the one
+  `baseRules(preset)`, and **`resolveRules(options: unknown): Ack<RulesConfig>`** — the one
   check. It refuses rather than coerces: unknown option/rule/score/timer names (so `__proto__` and
   misspellings are refused, and only known keys are copied into the result), out-of-range or
   non-integer values (timers in whole seconds), and inconsistent sets (`layDownMinimums.length !==
-  rounds`, no books to go out, `capMs < baseMs`, competitive with pausing). Error strings are
+  rounds`, no books to go out, `capMs < baseMs`). Error strings are
   lowercase and name the rule, like the engine's. `configFor` is gone: `openTable` (Node) and the
   Worker's `POST /api/rooms` call `resolveRules` and answer a refusal before any table or code
   exists. `RulesConfig.preset?` records the starting preset (both presets carry it); records
@@ -1062,8 +1062,8 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   `rules.ts`, `customRules.ts` and `ruleText.ts`, 66 killed, 3 equivalent — `seconds`' integer
   check (a number that is a multiple of 1000 is already whole), `ruleLines` comparing the two
   texts instead of asking `changedRules` (each rule's words are one-to-one with its value), and
-  `ruleLines` dropping the mode from its base (both presets are family, and pausing is the only
-  rule the mode moves, which a competitive table cannot change). The Marva celebration is keyed to
+  `ruleLines` dropping the mode from its base (the mode was removed in December 2026, with the
+  Competitive table mode: every table is a family table). The Marva celebration is keyed to
   `LastMove.marva`, decided from the table's own config: `marva.test.ts` checks it under custom
   minimums and card values.
 
@@ -1110,7 +1110,7 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   for a seat **not connected**, never the host. Removal is logged as the table's action at
   `currentSeat` (like `nextRound`), hands hosting to the next seat still in, lets the leaver's pause
   go (not a saved game's), and the token then gets `CARRIED_ON_WITHOUT_YOU` from `resume`, which the
-  client turns into that notice (`reclaimSeat` → `"removed"`). Competitive tables, two-player
+  client turns into that notice (`reclaimSeat` → `"removed"`). Two-player
   tables and saved games keep the old leave. The idle pause counts a lap by `seatedCount`. Client:
   the scoreboard ranks departed players last, shows "Left after round n" for rounds they sat out,
   excludes them from the win and from "n of N", and offers the host "Carry on without <name>" for
@@ -1602,6 +1602,12 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   its input, because the policy discharging a take must find the plan that authorized it — the
   property test now checks that after every take. Exotic lay-downs can still be missed; smarter
   search is bot-milestone work.
+- **There is no Competitive mode (2026-12-06, the user's call).** `GameMode` and `RulesConfig.mode`
+  are gone, along with ranked play and matchmaking on the roadmap: this is a family game. Pausing is
+  still a rule (`pauseEnabled`), so a table can keep a hard clock by turning it off. `resolveRules`
+  still accepts and ignores a top-level `mode` (a page opened before this, or a stored `hf.rules`),
+  and records stored with `config.mode` restore unchanged. Don't reintroduce modes without a new
+  decision.
 - **The first turn of a match goes to a random seat (P1, 2026-10-01).** `firstSeatFor(seed,
   playerCount)` (in `deal.ts`, salted so it is not the shuffle's own first draw) picks it when
   `Room.start` deals; `deal(..., roundNumber, firstSeat)` starts there and records
@@ -1641,10 +1647,9 @@ once broke becomes a permanent regression test) or as a focused `reducer.*.test.
   rule only loosens the minimum — both pinned in `room.restore.test.ts`. A lay-down that got its
   player down *only* through the waiver is decided by `gotDownByMarva` and carried to every seat as
   `LastMove.marva`; the timeline marks it as a `marva` moment.
-- **A player can leave a family match between rounds (P3, 2026-10-02).** The match goes on as a
+- **A player can leave a match between rounds (P3, 2026-10-02).** The match goes on as a
   smaller table from the next deal; the seat keeps its number, its scores stay on the board marked
-  as having left, and it does not count for the win. A competitive match keeps the leaver in,
-  played for by the default. Don't renumber seats to close the gap — see DESIGN.md.
+  as having left, and it does not count for the win. Don't renumber seats to close the gap — see DESIGN.md.
 - **A wild may go on a dirty book, never on a clean one (2026-11-21, the user's rule; replaces
   #64's "a finished book takes no wild").** `applyPlayMelds` refuses any wild onto a meld that was
   a **clean** book before the play ("a finished book cannot take a wild card", the text kept from

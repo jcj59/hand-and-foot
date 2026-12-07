@@ -209,8 +209,8 @@ describe("seeds and isolation", () => {
   });
 
   it("takes a config override when one is given", () => {
-    const competitive = { ...EAST_COAST, mode: "competitive" as const, pauseEnabled: false };
-    expect(newManager().create(competitive).config.pauseEnabled).toBe(false);
+    const noPause = { ...EAST_COAST, pauseEnabled: false };
+    expect(newManager().create(noPause).config.pauseEnabled).toBe(false);
   });
 });
 

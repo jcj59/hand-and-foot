@@ -273,19 +273,19 @@ describe("the rules summary", () => {
     return screen.getByRole("region", { name: "Table rules" });
   };
 
-  it("names the preset and mode the table was opened with", () => {
-    seated(0, roomInfo({ config: { ...WEST_COAST, mode: "competitive", pauseEnabled: false } }));
+  it("names the preset the table was opened with", () => {
+    seated(0, roomInfo({ config: WEST_COAST }));
     mount(fakeSocket().socket);
     expect(within(rules()).getByRole("heading", { level: 2 })).toHaveTextContent(
-      /^Rules: West Coast · Competitive$/,
+      /^Rules: West Coast$/,
     );
   });
 
-  it("names the family mode too, and lists nothing as changed for a preset as it comes", () => {
+  it("lists nothing as changed for a preset as it comes", () => {
     seated(0);
     mount(fakeSocket().socket);
     expect(within(rules()).getByRole("heading", { level: 2 })).toHaveTextContent(
-      /^Rules: East Coast · Family$/,
+      /^Rules: East Coast$/,
     );
     expect(within(rules()).queryByRole("list", { name: "Changed from the preset" })).toBeNull();
     expect(rules().querySelectorAll("[data-changed]")).toHaveLength(0);

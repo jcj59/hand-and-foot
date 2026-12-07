@@ -219,7 +219,6 @@ const room = {
       dirtyBookBonus: 300,
       goOutBonus: 100,
     },
-    mode: "family",
     pauseEnabled: true,
     timers: { baseMs: 90000, incrementMs: 10000, capMs: 180000, discardGraceMs: 20000 },
   },

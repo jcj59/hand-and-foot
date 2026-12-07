@@ -6,7 +6,7 @@
 // answers. The server is still the authority — it runs this on whatever arrives,
 // and a form that has been bypassed gets the same refusal a careless one shows.
 
-import type { GameMode, RulesConfig, ScoringConfig, TurnTimers } from "./index";
+import type { RulesConfig, ScoringConfig, TurnTimers } from "./index";
 import type { Ack } from "./protocol";
 
 /** The named rule sets a table starts from. */
@@ -37,7 +37,6 @@ export const EAST_COAST: RulesConfig = {
     dirtyBookBonus: 300,
     goOutBonus: 100,
   },
-  mode: "family",
   pauseEnabled: true,
   timers: { baseMs: 90_000, incrementMs: 10_000, capMs: 180_000, discardGraceMs: 20_000 },
   preset: "east-coast",
@@ -60,13 +59,11 @@ export const PRESETS: Readonly<Record<RulesPreset, RulesConfig>> = {
 
 /**
  * Changes to a preset's rules, any subset of them. Scoring and the turn clock
- * may be changed one value at a time. `mode` and `preset` are not here: they are
- * chosen beside the overrides, and they are what the overrides are relative to.
+ * may be changed one value at a time. `preset` is not here: it is chosen beside
+ * the overrides, and it is what the overrides are relative to.
  */
 export type RulesOverrides = {
-  readonly [
-    K in Exclude<keyof RulesConfig, "mode" | "preset" | "scoring" | "timers">
-  ]?: RulesConfig[K];
+  readonly [K in Exclude<keyof RulesConfig, "preset" | "scoring" | "timers">]?: RulesConfig[K];
 } & {
   readonly scoring?: Partial<ScoringConfig>;
   readonly timers?: Partial<TurnTimers>;
@@ -75,7 +72,6 @@ export type RulesOverrides = {
 /** What the room creator chooses when opening a table. Everything is optional. */
 export interface RoomOptions {
   readonly preset?: RulesPreset;
-  readonly mode?: GameMode;
   readonly rules?: RulesOverrides;
 }
 
@@ -108,15 +104,9 @@ export const RULE_LIMITS = {
   discardGraceMs: { min: 5_000, max: 120_000 },
 } as const satisfies Record<string, Range>;
 
-/**
- * The rules a preset and mode give before any change: the comparison a table's
- * rules are shown against. Competitive is the mode in which the clock cannot be
- * stopped, so choosing it turns pausing off.
- */
-export function baseRules(preset: RulesPreset = "east-coast", mode?: GameMode): RulesConfig {
-  const rules = PRESETS[preset];
-  if (mode === undefined) return rules;
-  return { ...rules, mode, pauseEnabled: mode === "family" };
+/** The rules a preset gives before any change: the comparison a table's rules are shown against. */
+export function baseRules(preset: RulesPreset = "east-coast"): RulesConfig {
+  return PRESETS[preset];
 }
 
 /**
@@ -247,9 +237,6 @@ function inconsistency(config: RulesConfig): Check {
   if (config.timers.capMs < config.timers.baseMs) {
     return "the longest a turn may last cannot be less than the time per turn";
   }
-  if (config.mode === "competitive" && config.pauseEnabled) {
-    return "a competitive table cannot be paused; choose the family mode to allow pausing";
-  }
   return null;
 }
 
@@ -269,16 +256,16 @@ export function resolveRules(options: unknown): Ack<RulesConfig> {
   if (options === undefined || options === null) options = {};
   if (!isPlainObject(options)) return fail("the table's rules were not understood");
   for (const key of Object.keys(options)) {
+    // `mode` was a table option until the Competitive mode was dropped; a page that
+    // has not reloaded since, or rules a device stored, may still send it. It
+    // changes nothing: every table is a family table.
     if (key !== "preset" && key !== "mode" && key !== "rules") {
       return fail(`there is no table option called "${key}"`);
     }
   }
-  const { preset = "east-coast", mode, rules = {} } = options;
+  const { preset = "east-coast", rules = {} } = options;
   if (!Object.hasOwn(PRESETS, preset as string)) {
     return fail("the variant must be East Coast or West Coast");
-  }
-  if (mode !== undefined && mode !== "family" && mode !== "competitive") {
-    return fail("the mode must be family or competitive");
   }
   if (!isPlainObject(rules)) return fail("the table's rules were not understood");
   for (const [key, value] of Object.entries(rules)) {
@@ -287,7 +274,7 @@ export function resolveRules(options: unknown): Ack<RulesConfig> {
     if (problem) return fail(problem);
   }
 
-  const base = baseRules(preset as RulesPreset, mode as GameMode | undefined);
+  const base = baseRules(preset as RulesPreset);
   const changes = rules as RulesOverrides;
   const config: RulesConfig = {
     ...base,
@@ -336,11 +323,10 @@ export function rulesOverrides(config: RulesConfig, base: RulesConfig): RulesOve
 }
 
 /**
- * The names of the rules a table changed from the preset and mode it was opened
- * with, as `rounds` or `scoring.joker` — what the lobby highlights.
+ * The names of the rules a table changed from the preset it was opened with, as `rounds` or `scoring.joker` — what the lobby highlights.
  */
 export function changedRules(config: RulesConfig): ReadonlySet<string> {
-  const changes = rulesOverrides(config, baseRules(presetOf(config), config.mode));
+  const changes = rulesOverrides(config, baseRules(presetOf(config)));
   const names = new Set<string>();
   for (const [key, value] of Object.entries(changes)) {
     if (key === "scoring" || key === "timers") {

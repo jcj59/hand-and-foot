@@ -417,12 +417,12 @@ took the seat answers; the history replaces what was held instead, and leaving t
 
 A table's rules are settled before anyone sits down, so the creator picks them at room creation and
 they do not change mid-game. The engine was config-driven from the start; what the creator could
-reach of it began as a small set of named options — which preset, and family versus competitive.
+reach of it began as a small set of named options — which preset, and family versus competitive (the competitive mode was dropped in December 2026: this is a family game, and a family table can turn pausing off if it wants a strict clock).
 Every option was a union, so anything that arrived over the wire could be coerced to a known value
 with no validator to get wrong. That was the right trade while the options were two switches, and
 the wrong one once a family wanted shorter turns or a smaller foot.
 
-The creator now starts from a preset and a mode and may change any rule the engine reads: the turn
+The creator now starts from a preset and may change any rule the engine reads: the turn
 clock, the minimum for each round and the number of rounds, the wild ratio, the Marva rule, the
 books needed to go out, hand and foot size, extra decks, the first discard, what happens when the
 stock runs out, every score, and whether the table may be paused. What travels is a partial
@@ -433,7 +433,7 @@ than forgiving. Each value has a range wide enough for any house variant and nar
 table cannot be opened into one that never ends or never starts: no turn of a few seconds, no
 minimum nobody could make, no deal larger than the decks. Values that are each in range but do not
 make a game together are refused too — a minimum missing for one of the rounds, a turn whose ceiling
-sits below where it starts, going out with no books at all, a competitive table that can be paused.
+sits below where it starts, going out with no books at all.
 An unknown rule is refused rather than ignored, because a misspelt rule dropped in silence is a
 table playing rules nobody chose, and only known fields are copied into the result, so nothing else
 a request carries can reach the stored config. Every refusal names the rule in words a player can
@@ -445,9 +445,8 @@ same argument as for legality hints: one implementation, asked in two places, ca
 itself. The server's answer is still the only one that counts, since a form is a convenience and
 the endpoint takes whatever is posted to it.
 
-The mode still carries pausing with it as a default — a competitive table is precisely one where
-the clock cannot be stopped — and a family table may now turn pausing off, but a competitive one
-may not turn it on. The resolved config records which preset it started from, so every player in
+Pausing is on by default and a table may turn it off. A request that still carries a `mode`, from a
+page opened before the competitive mode was dropped, is read and ignored. The resolved config records which preset it started from, so every player in
 the lobby sees the table's rules with whatever was changed marked against the preset's own value;
 a table stored before that was recorded is read by its wild ratio, which was all that ever told the
 presets apart. The full config was already stored with each room, so a restored table replays
@@ -488,9 +487,9 @@ effect of making the increment impossible to farm, so it needs no policing of it
 clock expires before a discard, a short discard-only grace opens on top of the cap: melding is
 closed, but the player still chooses their own card rather than having one chosen for them.
 
-A Family mode permits any player to pause, including the player currently on the clock; a
-Competitive mode disables pausing. This makes the cap a hard ceiling in Competitive play and a soft
-one at a family table, which is the intended trade rather than an oversight.
+Pausing, when the table allows it, is open to any player, including the player currently on the
+clock. This makes the cap a soft ceiling, which is the intended trade rather than an oversight; a
+table that turns pausing off has a hard one.
 
 Disconnections use the same mechanism: a disconnected player times out and the server plays a safe
 default move on their behalf. That default is a pure function in the engine, so a forced move
@@ -649,8 +648,7 @@ paused one morning was still open that evening. So a table's lifetime is now dec
   with nobody at the table moving; then the pause's half hour applies. Without this a forgotten,
   unpaused table would be played by the server forever, since the default policy never melds and so
   never ends a round — and on Cloudflare it would hold its object awake all the while. This applies
-  to competitive tables too, where players cannot pause: nobody chose this pause, so anyone may
-  resume it.
+  to tables with pausing turned off too: nobody chose this pause, so anyone may resume it.
 - Otherwise, as before, a table everyone has left is closed half an hour after the last one went.
 
 When the pause began is saved with the table, so neither a restart nor a Durable Object waking gives
@@ -696,10 +694,9 @@ table, a player can leave between rounds and the rest carry on as a smaller tabl
 
 It has to be an engine concern rather than a flag on the seat, because the table's size is part of
 the deal: the shoe is built from one deck per player, and the first turn rotates by seat. So leaving
-is an action, `removePlayer`, accepted only between rounds, only at a family table and never below
-two players, and logged by the server like `nextRound`; the next deal is for the players still in
-the match, from a shoe that size, and a restart replays the smaller table from the log. A
-competitive match keeps the old behaviour, since its result should not depend on who stayed.
+is an action, `removePlayer`, accepted only between rounds and never below two players, and logged by the
+server like `nextRound`; the next deal is for the players still in the match, from a shoe that
+size, and a restart replays the smaller table from the log.
 
 The main decision was what happens to the departed player's seat number. Renumbering the seats so
 they stay `0..n-1` would make the next round look exactly like a fresh table of that size, which is
@@ -1406,5 +1403,7 @@ work, in order:
    that can be collapsed to compact chips, and the hand in even rows sized to the screen, so no
    card ever overlaps another.
 5. ~~A visual redesign of every screen, for phone and computer.~~ Done: see "Visual design".
-6. A competitive layer with accounts, matchmaking, and ranked play. Accounts exist (see "Signing
-   in"); matchmaking and ranked play do not.
+6. ~~A competitive layer with accounts, matchmaking, and ranked play.~~ Dropped (December 2026):
+   this stays a family game with the family's own rules. Accounts exist (see "Signing in"), and
+   the Competitive table mode was removed; matchmaking and ranked play are not planned.
+7. The reinforcement-learning agent, a stretch goal described above.

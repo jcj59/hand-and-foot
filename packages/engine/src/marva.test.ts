@@ -121,7 +121,7 @@ describe("the Marva rule being used", () => {
   it("follows a custom table's own minimum and card values, not a preset's", () => {
     // Keyed to the rule being on and used, never to a preset's name or numbers.
     const rules = (over: object): RulesConfig => {
-      const r = resolveRules({ preset: "west-coast", mode: "competitive", rules: over });
+      const r = resolveRules({ preset: "west-coast", rules: over });
       if (!r.ok) throw new Error(r.error);
       return r.data;
     };

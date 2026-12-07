@@ -47,7 +47,7 @@ async function dealtTable(): Promise<{
   );
   const heardByBen: ChatMessage[] = [];
   ben.on("chat", (m) => heardByBen.push(m));
-  const created = await createRoom(ana, "ana", { mode: "family" });
+  const created = await createRoom(ana, "ana", {});
   if (!created.ok) throw new Error(created.error);
   useSession.getState().seat(created.data);
   const joined = await joinRoom(ben, created.data.roomId, "ben");

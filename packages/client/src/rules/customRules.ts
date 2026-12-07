@@ -2,7 +2,7 @@
  * The rules a player is choosing for a new table, and the last ones they opened
  * a table with.
  *
- * What is chosen is a preset, a mode and the changes to them — not a whole config
+ * What is chosen is a preset and the changes to it — not a whole config
  * — because that is what the server is sent and what it checks, and because a
  * change kept apart from its preset survives switching to the other preset.
  *
@@ -15,7 +15,6 @@ import {
   resolveRules,
   RULE_LIMITS,
   rulesOverrides,
-  type GameMode,
   type RulesConfig,
   type RulesOverrides,
   type RulesPreset,
@@ -25,11 +24,10 @@ export const RULES_KEY = "hf.rules";
 
 export interface RulesChoice {
   readonly preset: RulesPreset;
-  readonly mode: GameMode;
   readonly rules: RulesOverrides;
 }
 
-export const DEFAULT_CHOICE: RulesChoice = { preset: "east-coast", mode: "family", rules: {} };
+export const DEFAULT_CHOICE: RulesChoice = { preset: "east-coast", rules: {} };
 
 /**
  * The last rules this device opened a table with, or the default. Anything the
@@ -41,8 +39,8 @@ export function loadRulesChoice(): RulesChoice {
     const raw = window.localStorage.getItem(RULES_KEY);
     if (raw === null) return DEFAULT_CHOICE;
     const parsed = JSON.parse(raw) as RulesChoice;
-    if (!resolveRules(parsed).ok || parsed.mode === undefined) return DEFAULT_CHOICE;
-    return { preset: parsed.preset, mode: parsed.mode, rules: parsed.rules ?? {} };
+    if (!resolveRules(parsed).ok) return DEFAULT_CHOICE;
+    return { preset: parsed.preset, rules: parsed.rules ?? {} };
   } catch {
     return DEFAULT_CHOICE;
   }
@@ -62,7 +60,7 @@ export function rememberRulesChoice(choice: RulesChoice): void {
  * they make a game.
  */
 export function draftRules(choice: RulesChoice): RulesConfig {
-  const base = baseRules(choice.preset, choice.mode);
+  const base = baseRules(choice.preset);
   const { rules } = choice;
   return {
     ...base,
@@ -77,12 +75,12 @@ export function draftRules(choice: RulesChoice): RulesConfig {
  * the preset — so setting a rule back to the preset's value un-changes it.
  */
 export function withDraft(choice: RulesChoice, draft: RulesConfig): RulesChoice {
-  return { ...choice, rules: rulesOverrides(draft, baseRules(choice.preset, choice.mode)) };
+  return { ...choice, rules: rulesOverrides(draft, baseRules(choice.preset)) };
 }
 
-/** The same changes, against another preset or mode. */
-export function rebased(choice: RulesChoice, preset: RulesPreset, mode: GameMode): RulesChoice {
-  return withDraft({ ...choice, preset, mode }, draftRules({ ...choice, preset, mode }));
+/** The same changes, against another preset. */
+export function rebased(choice: RulesChoice, preset: RulesPreset): RulesChoice {
+  return withDraft({ ...choice, preset }, draftRules({ ...choice, preset }));
 }
 
 /**

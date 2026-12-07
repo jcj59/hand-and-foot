@@ -11,7 +11,6 @@ import {
   baseRules,
   changedRules,
   presetOf,
-  type GameMode,
   type RulesConfig,
   type RulesPreset,
   type ScoringConfig,
@@ -21,11 +20,6 @@ import {
 export const PRESET_NAMES: Readonly<Record<RulesPreset, string>> = {
   "east-coast": "East Coast",
   "west-coast": "West Coast",
-};
-
-const MODE_NAMES: Readonly<Record<GameMode, string>> = {
-  family: "Family",
-  competitive: "Competitive",
 };
 
 export type RuleGroup = "Rounds" | "Melds and going out" | "The deal" | "Scoring" | "Time";
@@ -167,7 +161,7 @@ const RULES: readonly Rule[] = [
 /** Every rule of a table, in the editor's order, with what changed marked. */
 export function ruleLines(config: RulesConfig): readonly RuleLine[] {
   const changed = changedRules(config);
-  const base = baseRules(presetOf(config), config.mode);
+  const base = baseRules(presetOf(config));
   return RULES.map((rule) => ({
     id: rule.id,
     group: rule.group,
@@ -177,7 +171,7 @@ export function ruleLines(config: RulesConfig): readonly RuleLine[] {
   }));
 }
 
-/** "East Coast · Family", the name a table's rules go by. */
+/** "East Coast", the name a table's rules go by. */
 export function rulesName(config: RulesConfig): string {
-  return `${PRESET_NAMES[presetOf(config)]} · ${MODE_NAMES[config.mode]}`;
+  return PRESET_NAMES[presetOf(config)];
 }

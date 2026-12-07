@@ -66,9 +66,7 @@ describe("createTable", () => {
   it("returns the room id and takes the seat", async () => {
     const { socket, sent } = fakeSocket([{ ok: true, data: credentials }]);
     const target = sink();
-    expect(await createTable(socket, "ana", { preset: "east-coast", mode: "family" }, target)).toBe(
-      "ABC234",
-    );
+    expect(await createTable(socket, "ana", { preset: "east-coast" }, target)).toBe("ABC234");
     expect(sent[0].event).toBe("createRoom");
     expect(target.seated).toEqual([credentials]);
   });
@@ -76,15 +74,15 @@ describe("createTable", () => {
   it("trims the name before sending it", async () => {
     // A trailing space would otherwise show in the seat list forever.
     const { socket, sent } = fakeSocket([{ ok: true, data: credentials }]);
-    await createTable(socket, "  ana  ", { mode: "family" }, sink());
-    expect(sent[0].args).toEqual([{ name: "ana", options: { mode: "family" } }]);
+    await createTable(socket, "  ana  ", { preset: "east-coast" }, sink());
+    expect(sent[0].args).toEqual([{ name: "ana", options: { preset: "east-coast" } }]);
   });
 
   it("passes the chosen rules through", async () => {
     const { socket, sent } = fakeSocket([{ ok: true, data: credentials }]);
-    await createTable(socket, "ana", { preset: "west-coast", mode: "competitive" }, sink());
+    await createTable(socket, "ana", { preset: "west-coast" }, sink());
     expect(sent[0].args[0]).toMatchObject({
-      options: { preset: "west-coast", mode: "competitive" },
+      options: { preset: "west-coast" },
     });
   });
 
@@ -458,11 +456,11 @@ describe("pauseTable", () => {
     expect(sent.map((s) => s.args[0])).toEqual([{ paused: true }, { paused: false }]);
   });
 
-  it("reports the refusal at a competitive table", async () => {
-    const { socket } = fakeSocket([{ ok: false, error: "pausing is disabled in this mode" }]);
+  it("reports the refusal where pausing is off", async () => {
+    const { socket } = fakeSocket([{ ok: false, error: "pausing is turned off at this table" }]);
     const target = sink();
     expect(await pauseTable(socket, true, target)).toBe(false);
-    expect(target.notices).toEqual(["pausing is disabled in this mode"]);
+    expect(target.notices).toEqual(["pausing is turned off at this table"]);
   });
 });
 

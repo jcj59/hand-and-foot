@@ -144,10 +144,10 @@ describe("request helpers", () => {
   it("creates a room with the chosen rules", async () => {
     const { socket, sent, ackLast } = fakeSocket();
     const credentials: SeatCredentials = { roomId: "ABC123", seat: 0, token: "t" };
-    const pending = createRoom(socket, "ana", { preset: "west-coast", mode: "competitive" });
+    const pending = createRoom(socket, "ana", { preset: "west-coast" });
     expect(sent[0]).toEqual({
       event: "createRoom",
-      args: [{ name: "ana", options: { preset: "west-coast", mode: "competitive" } }],
+      args: [{ name: "ana", options: { preset: "west-coast" } }],
     });
     ackLast({ ok: true, data: credentials });
     expect(await pending).toEqual({ ok: true, data: credentials });

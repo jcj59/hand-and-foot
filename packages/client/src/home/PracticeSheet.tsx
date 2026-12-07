@@ -1,7 +1,6 @@
 /**
  * Practice: a table of you and computers, dealt at once. No code to share and no
- * waiting room, so the sheet holds everything New table does except the mode
- * (practice is always the family game, so it can be paused) and the seats left
+ * waiting room, so the sheet holds everything New table does except the seats left
  * for friends: a stepper sets how many computers, and each one's chip opens its
  * editor (name and level).
  *

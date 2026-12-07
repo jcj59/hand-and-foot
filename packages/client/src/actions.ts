@@ -247,7 +247,7 @@ export async function play(
   return true;
 }
 
-/** Freeze or restart the table's clock. Refused outright in competitive mode. */
+/** Freeze or restart the table's clock. Refused where the table has pausing turned off. */
 export async function pauseTable(
   socket: HfClientSocket,
   paused: boolean,

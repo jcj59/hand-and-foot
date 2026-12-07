@@ -64,7 +64,7 @@ async function dealtTable(): Promise<{ alice: HfClientSocket; roomId: string }> 
   const bob = open();
   mount(alice);
   await Promise.all([connected(alice), connected(bob)]);
-  const created = await createRoom(alice, "Alice", { mode: "family" });
+  const created = await createRoom(alice, "Alice", {});
   if (!created.ok) throw new Error(created.error);
   useSession.getState().seat(created.data);
   const joined = await joinRoom(bob, created.data.roomId, "Bob");

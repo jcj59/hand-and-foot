@@ -19,15 +19,14 @@ describe("the remembered rules", () => {
     expect(RULES_KEY).toBe("hf.rules");
   });
 
-  it("start as the East Coast family game", () => {
-    expect(loadRulesChoice()).toEqual({ preset: "east-coast", mode: "family", rules: {} });
-    expect(DEFAULT_CHOICE).toEqual({ preset: "east-coast", mode: "family", rules: {} });
+  it("start as the East Coast game", () => {
+    expect(loadRulesChoice()).toEqual({ preset: "east-coast", rules: {} });
+    expect(DEFAULT_CHOICE).toEqual({ preset: "east-coast", rules: {} });
   });
 
   it("come back as they were saved", () => {
     const choice: RulesChoice = {
       preset: "west-coast",
-      mode: "competitive",
       rules: { handSize: 11, scoring: { joker: 40 } },
     };
     rememberRulesChoice(choice);
@@ -36,7 +35,7 @@ describe("the remembered rules", () => {
 
   it("are dropped when the server would refuse them, or cannot be read", () => {
     for (const raw of [
-      JSON.stringify({ preset: "east-coast", mode: "family", rules: { handSize: 99 } }),
+      JSON.stringify({ preset: "east-coast", rules: { handSize: 99 } }),
       JSON.stringify({ preset: "east-coast", rules: {} }),
       JSON.stringify(null),
       "{not json",
@@ -47,11 +46,16 @@ describe("the remembered rules", () => {
   });
 
   it("fill in no changes for a choice saved without any", () => {
+    window.localStorage.setItem(RULES_KEY, JSON.stringify({ preset: "west-coast" }));
+    expect(loadRulesChoice()).toEqual({ preset: "west-coast", rules: {} });
+  });
+
+  it("forget the mode a choice saved before there was only one", () => {
     window.localStorage.setItem(
       RULES_KEY,
-      JSON.stringify({ preset: "west-coast", mode: "family" }),
+      JSON.stringify({ preset: "west-coast", mode: "competitive", rules: { handSize: 11 } }),
     );
-    expect(loadRulesChoice()).toEqual({ preset: "west-coast", mode: "family", rules: {} });
+    expect(loadRulesChoice()).toEqual({ preset: "west-coast", rules: { handSize: 11 } });
   });
 
   it("never break the page when storage is blocked", () => {
@@ -76,11 +80,10 @@ describe("editing a choice", () => {
     expect(draftRules(DEFAULT_CHOICE)).toEqual(EAST_COAST);
     const draft = draftRules({
       preset: "west-coast",
-      mode: "competitive",
       rules: { handSize: 9, scoring: { ace: 25 }, timers: { incrementMs: 0 } },
     });
     expect(draft).toEqual({
-      ...baseRules("west-coast", "competitive"),
+      ...baseRules("west-coast"),
       handSize: 9,
       scoring: { ...WEST_COAST.scoring, ace: 25 },
       timers: { ...WEST_COAST.timers, incrementMs: 0 },
@@ -99,10 +102,8 @@ describe("editing a choice", () => {
       wildRatio: "naturals-equal-wilds",
       handSize: 12,
     });
-    const west = rebased(choice, "west-coast", "family");
-    expect(west).toEqual({ preset: "west-coast", mode: "family", rules: { handSize: 12 } });
-    // Pausing follows the mode, unless it was itself changed.
-    expect(draftRules(rebased(west, "west-coast", "competitive")).pauseEnabled).toBe(false);
+    const west = rebased(choice, "west-coast");
+    expect(west).toEqual({ preset: "west-coast", rules: { handSize: 12 } });
   });
 });
 
